@@ -182,6 +182,23 @@ class CameraActivationConfig:
 
 
 @dataclass(frozen=True)
+class CameraNeighborConfig:
+    # Speed-camera geocodes outside this box are wrong (one lands in the UK) and dropped.
+    lat_bounds: tuple[float, float] = (40.47, 40.92)
+    lon_bounds: tuple[float, float] = (-74.27, -73.68)
+    # Locations closer than this are one camera under different ticket text, not
+    # neighbors; they are merged (earliest activation, latest ticket).
+    merge_ft: float = 100.0
+    # Straight-line radius that defines a neighbor (sensitivity: 500 ft, 1/2 mi).
+    radius_ft: float = 1320.0
+    # Pairs are listed up to this distance; a nearest active camera farther away is NA.
+    search_ft: float = 5280.0
+    # A neighbor is "already active" if it activated at least this many days earlier
+    # and was still ticketing; activations closer together than this are a "cluster".
+    active_lag_days: int = 90
+
+
+@dataclass(frozen=True)
 class CameraDirectionConfig:
     ticket_tables: tuple[str, ...] = TICKET_TABLES
     # Tickets issued before this date are ignored (same cutoff as the activation
