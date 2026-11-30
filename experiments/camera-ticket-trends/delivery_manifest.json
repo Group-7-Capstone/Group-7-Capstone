@@ -47,8 +47,8 @@
   },
   "artifacts": {
     "Camera_Ticket_Trends.html": {
-      "bytes": 58837688,
-      "sha256": "ba2635b116b3593d1ce263721de2017e6c64310afa9171e614b09ae9440fff97"
+      "bytes": 78479194,
+      "sha256": "e8976a4a7f9de3f9875873e50aad51ca26dcc0f543d45027c27446d109d7500c"
     },
     "Per_Camera_Ticket_Trends.html": {
       "bytes": 1236515,
@@ -74,5 +74,37 @@
       "bytes": 1644735,
       "sha256": "6b75dd5b8204ee6b77e26066fe4fe2fa3483a6d9d9aecbeb05de24ba9b29333b"
     }
+  },
+  "road_refresh": {
+    "base_commit": "9c0e2dc887c4c6cf0f1453600c3e3458affd33d1",
+    "generated_at": "2026-11-30T02:05:05.236562+00:00",
+    "ticket_cutoff": "2026-08-30",
+    "revised_speed_camera_groups": 2990,
+    "complete_52_week_histories": 2124,
+    "validation": {
+      "legacy_queries_unchanged": 20,
+      "legacy_artifact_sha256_before": "ba2635b116b3593d1ce263721de2017e6c64310afa9171e614b09ae9440fff97",
+      "downloaded_csv_rows_reconciled": 260,
+      "csv_max_abs_difference": 4.9867387996727075e-11,
+      "csv_tolerance": 5.1e-11,
+      "serialization": "Existing rows_json helper rounds to 10 decimal places",
+      "full_pytest_passed": 142,
+      "data_checks_passed": 8,
+      "browser_checks": [
+        "four measures",
+        "baseline filter",
+        "matching policy",
+        "unknown curves",
+        "category selection",
+        "camera drill-down",
+        "empty search and recovery",
+        "source inspector",
+        "historical speed and red-light views",
+        "460px responsive layout",
+        "CSV download"
+      ],
+      "chart_runtime_limitation": "Log axes use a neutral reference series at 1x; the renderer rejects benchmark annotations on log axes."
+    },
+    "offline_snapshot_matches_reviewed_source": true
   }
 }

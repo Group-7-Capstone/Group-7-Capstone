@@ -89,10 +89,10 @@ function IndividualCameras() {
 
 export function DashboardContent() {
   const {activeTabId}=useDashboardTabs([
-    {id:"dashboard",label:"Individual cameras",filterIds:[],focusFields:["camera_id"]},
-    {id:"shared-trends",label:"Shared trends",filterIds:[]},
+    {id:"dashboard",label:"Individual cameras (historical)",filterIds:[],focusFields:["camera_id"]},
+    {id:"shared-trends",label:"Shared trends (historical)",filterIds:[]},
     {id:"road-trends",label:"Road characteristics",filterIds:[]},
-    {id:"camera-clusters",label:"Camera clusters",filterIds:[]}
+    {id:"camera-clusters",label:"Camera clusters (historical)",filterIds:[]}
   ]);
   if(activeTabId==="shared-trends") return <SharedTrends/>;
   if(activeTabId==="road-trends") return <RoadTrends/>;

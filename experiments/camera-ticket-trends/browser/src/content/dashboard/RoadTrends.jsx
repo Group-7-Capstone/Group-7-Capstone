@@ -2,20 +2,22 @@ import React, {useState} from "react";
 import {EvidenceChart,DataComponent,DataTable,Dropdown,Button,useDataApp} from "../../data-app-public.jsx";
 import "./shared-analysis.css";
 import "./road-trends.css";
+import {UpdatedRoadTrends} from "./UpdatedRoadTrends.jsx";
+import {saveCsv} from "./road-download.js";
 
 const UNKNOWN="Unknown / ambiguous";
 const names={lanes:"Travel lanes",width:"Paved road width",direction:"Traffic direction"};
 const number=v=>v==null?"Unavailable":Number(v).toLocaleString("en-US",{maximumFractionDigits:1});
 const colors=["#2864a5","#c46a25","#60804c","#98658d","#777d85"];
-function saveCsv(rows,name){
-  if(!rows.length)return;
-  const fields=Object.keys(rows[0]),quote=v=>v==null?"":`"${String(v).replaceAll('"','""')}"`;
-  const text=[fields,...rows.map(r=>fields.map(f=>r[f]))].map(r=>r.map(quote).join(",")).join("\r\n");
-  const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
-  const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+export function RoadTrends(){
+  const [version,setVersion]=useState("updated");
+  return <>
+    <div className="road-trends"><div className="road-options"><Dropdown label="Data version" showLabel value={version} onChange={setVersion} choices={["updated","legacy"]} choiceLabels={{updated:"Updated · issue #58",legacy:"Historical · October road analysis"}}/></div></div>
+    {version==="updated"?<UpdatedRoadTrends/>:<LegacyRoadTrends/>}
+  </>;
 }
 
-export function RoadTrends(){
+function LegacyRoadTrends(){
   const {reviewedRows,exploreDashboard}=useDataApp();
   const [type,setType]=useState("Speed"),[horizon,setHorizon]=useState("52"),[metric,setMetric]=useState("index"),[smooth,setSmooth]=useState("4w");
   const [policy,setPolicy]=useState("intersection_only"),[baseline,setBaseline]=useState("0"),[showUnknown,setShowUnknown]=useState(false);
