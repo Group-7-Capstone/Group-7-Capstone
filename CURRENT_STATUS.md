@@ -30,7 +30,6 @@ DOT agreed (Nov 2026) that we focus on **speed cameras**. About 3,000 speed came
 ## Things to verify
 - **School zones:** we don't filter sites by school zone. A ¼-mile radius around schools covers most of the city, there's no public list of the 750 camera zones, and public school data is incomplete. Placement produces a ranked list that DOT screens for eligibility at the end. Still worth asking DOT how many of the 750 zones are in use and whether the cap changed after 2022, since that sets how many new cameras are realistic.
 - **Weekly camera-effect model:** README mentions one in `eric/`, but it isn't on `main` or `eric-eda`. Ask Eric.
-- **Red light camera activations:** 414 of 617 are dated 2025–26, which looks like a gap in ticket coverage rather than new installs. Confirm with DOT.
 
 ## Open decisions
 - Which layer holds the benefit calculation and the placement comparison?
