@@ -199,6 +199,26 @@ class CameraNeighborConfig:
 
 
 @dataclass(frozen=True)
+class TicketEventConfig:
+    # An event: camera B switches on within `radius_ft` of camera A, which activated at
+    # least `min_gap_days` earlier (its own early decline is over) and isn't
+    # left-censored. Weeks are compared `window_weeks` before and after B.
+    radius_ft: float = 1320.0
+    min_gap_days: int = 365
+    window_weeks: int = 26
+    # Distance rings: only pairs at least `min_distance_ft` apart (0 = all within
+    # `radius_ft`). Placebo: date each event `placebo_shift_weeks` before B switched on.
+    min_distance_ft: float = 0.0
+    placebo_shift_weeks: int = 0
+    # Comparison cameras: up to `n_controls` nearest running cameras between
+    # `control_min_ft` and `control_max_ft` of A, with no camera switching on within
+    # `control_min_ft` of them during the window.
+    control_min_ft: float = 2640.0
+    control_max_ft: float = 5280.0
+    n_controls: int = 10
+
+
+@dataclass(frozen=True)
 class CameraDirectionConfig:
     ticket_tables: tuple[str, ...] = TICKET_TABLES
     # Tickets issued before this date are ignored (same cutoff as the activation
