@@ -202,10 +202,14 @@ class CameraNeighborConfig:
 class TicketEventConfig:
     # An event: camera B switches on within `radius_ft` of camera A, which activated at
     # least `min_gap_days` earlier (its own early decline is over) and isn't
-    # left-censored. Weeks are compared `window_weeks` before and after B.
+    # left-censored. Weeks are compared `window_weeks` before and after B
+    # (`weeks_after` after, if set: the persistence test uses 52).
     radius_ft: float = 1320.0
     min_gap_days: int = 365
     window_weeks: int = 26
+    weeks_after: int | None = None
+    # Upstream/downstream uses A's travel bearing only at these confidences.
+    bearing_confidences: tuple[str, ...] = ("high", "medium")
     # Distance rings: only pairs at least `min_distance_ft` apart (0 = all within
     # `radius_ft`). Placebo: date each event `placebo_shift_weeks` before B switched on.
     min_distance_ft: float = 0.0

@@ -1,10 +1,12 @@
 """Tests for the neighbor ticket event panel (preprocessing/ticket_events.py)."""
 
 import pandas as pd
+from pyproj import Transformer
 
 from preprocessing.camera_neighbors import neighbor_pairs
-from preprocessing.config import CameraNeighborConfig, TicketEventConfig
+from preprocessing.config import CameraNeighborConfig, SiteConfig, TicketEventConfig
 from preprocessing.ticket_events import (
+    add_event_geometry,
     camera_weekly_tickets,
     select_controls,
     select_events,
@@ -13,6 +15,7 @@ from preprocessing.ticket_events import (
 
 CONFIG = TicketEventConfig()
 PAIRS_CONFIG = CameraNeighborConfig(search_ft=CONFIG.control_max_ft)
+TO_LONLAT = Transformer.from_crs(SiteConfig().crs, "EPSG:4326", always_xy=True)
 
 
 def _cameras():
@@ -115,3 +118,47 @@ def test_distance_ring_and_placebo_shift():
     events = select_events(cameras, pairs, _enforced(), placebo)
     ab = events[events["camera_id"] == 0].iloc[0]
     assert ab["event_week"] == pd.Timestamp("2020-09-07") - pd.Timedelta(weeks=30)
+
+
+def _directions(rows):
+    """rows: (search_query, x ft, y ft, street, direction, bearing)."""
+    out = []
+    for query, dx, dy, street, direction, bearing in rows:
+        lon, lat = TO_LONLAT.transform(1_000_000.0 + dx, 200_000.0 + dy)
+        out.append(
+            {
+                "violation_code": 36,
+                "search_query": query,
+                "lion_street": street,
+                "direction": direction,
+                "bearing_deg": bearing,
+                "bearing_confidence": "high",
+                "latitude": lat,
+                "longitude": lon,
+            }
+        )
+    return pd.DataFrame(out)
+
+
+def test_add_event_geometry_same_street_and_upstream():
+    cameras = pd.DataFrame(
+        {"camera_id": [0, 1, 2, 3, 4], "search_queries": ["a", "b1", "b2", "b3", "a2"]}
+    )
+    directions = _directions(
+        [
+            ("a", 0, 0, "MAIN STREET", "E", 90.0),  # A: eastbound traffic
+            ("b1", -1000, 0, "MAIN STREET", "E", 90.0),  # west of A: upstream
+            ("b2", 1000, 0, "MAIN STREET", "E", 90.0),  # east of A: downstream
+            ("b3", 0, 1000, "OTHER STREET", "N", 0.0),
+            ("a2", 0, -500, "MAIN STREET", "E", 90.0),  # two approaches
+            ("a2", 0, -500, "MAIN STREET", "W", 270.0),
+        ]
+    )
+    events = pd.DataFrame(
+        {"event_id": range(4), "camera_id": [0, 0, 0, 4], "neighbor_id": [1, 2, 3, 2]}
+    )
+    out = add_event_geometry(events, cameras, directions, CONFIG)
+    assert out["same_street"].tolist() == [True, True, False, True]
+    assert out["b_upstream"].iloc[0] == True
+    assert out["b_upstream"].iloc[1] == False
+    assert out["b_upstream"].iloc[2:].isna().all()
