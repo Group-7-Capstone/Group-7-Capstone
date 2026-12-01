@@ -39,6 +39,7 @@ DOT agreed (Nov 2026) that we focus on **speed cameras**. About 3,000 speed came
   - 49% of crashes (58% of KSI) are recorded as "on X at Y". These are geocoded exactly to the intersection (98% within 2 ft), wherever along the block they happened.
   - Only address-coded crashes (27%; 18% of KSI) carry a real mid-block location. Even 37% of those fall within 100 ft of an intersection and go to it.
   - So a mid-block camera's KSI crashes mostly land at the intersections at either end of its block. A mid-block site's own count is close to "address-coded crashes only".
+  - The mix has been the same every year, with one step change in **Q3 2024**. "Street only" records fell from about 21% to 10% of crashes, and "on X at Y" rose from about 49% to 60% (KSI: 63% in 2024, 71% in 2025). The mid-block share of crashes barely moved (25% to 27%; KSI 18–20%), because street-only crashes mostly landed at intersections already. Treat 2024–25 after-periods with care.
   - Options: treat a camera's block plus its two end intersections as one unit, or give mid-block sites the pooled effect. Decide before any effects are estimated.
 - **Crash cache column swap:** in our `crashes` table, `cross_street_name` holds house-number addresses and `off_street_name` holds cross streets. No code reads them yet; check `data/download.py` before anyone does.
 
