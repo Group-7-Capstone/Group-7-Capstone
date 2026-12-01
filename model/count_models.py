@@ -29,10 +29,16 @@ class NegativeBinomialModel:
     Years after the last training year (e.g. a held-out test year) get the last
     training year's effect. With `groups`, standard errors are clustered on them,
     since each site appears in several years.
+
+    `start_alpha` starts the fit from a Poisson fit's coefficients and this
+    dispersion. Without it statsmodels estimates the start from Poisson residuals,
+    which overflows when many rows have a tiny expected count (site-features-only
+    models of rare outcomes, e.g. the EB baseline's SPF). None keeps the default.
     """
 
-    def __init__(self, features: list[str]):
+    def __init__(self, features: list[str], start_alpha: float | None = None):
         self.features = list(features)
+        self.start_alpha = start_alpha
 
     def _design(self, X: pd.DataFrame) -> pd.DataFrame:
         design = X[self.features].astype(float)
@@ -50,9 +56,14 @@ class NegativeBinomialModel:
             if groups is None
             else {"cov_type": "cluster", "cov_kwds": {"groups": np.asarray(groups)}}
         )
-        self.result_ = sm.NegativeBinomial(
-            np.asarray(y, dtype=float), self._design(X)
-        ).fit(disp=0, maxiter=200, **cluster)
+        y, design = np.asarray(y, dtype=float), self._design(X)
+        start = {}
+        if self.start_alpha is not None:
+            poisson = sm.Poisson(y, design).fit(disp=0, maxiter=200).params
+            start = {"start_params": np.append(np.asarray(poisson), self.start_alpha)}
+        self.result_ = sm.NegativeBinomial(y, design).fit(
+            disp=0, maxiter=200, **start, **cluster
+        )
         return self
 
     def predict(self, X: pd.DataFrame) -> pd.Series:
