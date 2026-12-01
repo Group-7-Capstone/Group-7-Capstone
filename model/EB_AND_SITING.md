@@ -26,7 +26,7 @@ The risk model uses whatever predicts best. The baseline has to stay unbiased fo
   - The data come from `load_eb_panel`.
 - **Why this form:** of four candidate forms, scored on held-out comparison sites only, it had the best held-out deviance and the best calibration on the riskiest 1% of sites.
 - **Known limits:**
-  - **Top-end over-prediction.** It over-predicts the riskiest 1% of sites by 18–25%. Because μ carries only about a third of a typical camera site's EB estimate, that is roughly a 7% effect, so the EB step reports a sensitivity run.
+  - **Top-end over-prediction.** It over-predicts the riskiest 1% of sites by 18–25%. Camera sites' μ is small (about 0.04–0.08 KSI a year), so EB puts most of its weight on μ (mean weight about 0.86), and the SPF's calibration where camera sites sit matters. The EB step checks both: see #77.
   - **Exposed-pool trend.** At intersections, the exposed pool's year factors run 5–25% above the never-exposed pool's after 2020, probably because newly exposed sites join it each year. Resolve this before estimating the marginal effect.
 
 **Step 2: combine μ with the site's own record.** For a camera site with x crashes over its before-period of *n* years:
