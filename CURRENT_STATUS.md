@@ -14,7 +14,7 @@ DOT agreed (Nov 2026) that we focus on **speed cameras**. About 3,000 speed came
 | KSI risk model | `NegativeBinomialModel` with top-k and calibration validation (midterm notebook) | Done. Still to do: exclude or flag sites that already have a camera, so risk means "without a camera" |
 | Speed-camera activation dates | `camera_activation_dates.csv` | Needs a speed-specific rule (see below) |
 | Speed-camera locations | `camera_locations.py`, `camera_directions.py` | Needs a location check (see below) |
-| Comparison group | Staggered: a non-camera site-year is `unexposed` until a speed camera within ¼ mi (provisional, see below) activates, then `exposed` for good (`preprocessing/comparison.py`, #27). Isolated/cluster cameras are compared with unexposed site-years (first-camera effect); neighbor-already-active cameras (#63) with exposed ones (marginal effect). Unexposed sites at ¼ mi: 128k in 2017, 37k in 2025 | In review. Next: sizing notebook for site types |
+| Comparison group | Staggered: a non-camera site-year is `unexposed` until a speed camera within ¼ mi (provisional, see below) activates, then `exposed` for good (`preprocessing/comparison.py`, #27). Isolated/cluster cameras are compared with unexposed site-years (first-camera effect); neighbor-already-active cameras (#63) with exposed ones (marginal effect). Unexposed sites at ¼ mi: 128k in 2017, 37k in 2025 | Done (#27). Treated sites: `treated_sites` (#72) |
 | Baseline | Model fit on comparison sites using site features only (no crash history), then Empirical Bayes expected crashes for camera sites with yearly adjustment factors | To do |
 | Camera effect | EB before–after at camera sites, grouped by 3–4 site types chosen in advance. Checks: staggered rollout; enforced vs. unenforced hours; the August 2022 switch to 24/7 | To do |
 | Placement comparison | Benefit = risk × effect. Compare uniform, most-dangerous-first, status quo and risk × effect, with a stress test that shrinks the differences in effect between site types | To do |
@@ -34,7 +34,14 @@ DOT agreed (Nov 2026) that we focus on **speed cameras**. About 3,000 speed came
 
 ## Open decisions
 - Which layer holds the benefit calculation and the placement comparison?
-- Which 3–4 site types the effect may vary by. Fix these before looking at results.
+- Which 3–4 site types the effect may vary by. Fix these before looking at results. Sizing (`experiments/eb_group_sizing.ipynb`, #72, counts only):
+  - 2018–24 cohorts: 773 first-camera sites (209 after-period KSI) and 1,289 marginal sites (294).
+  - Mid-block camera sites have 1–3 after-period KSI per cell, so a KSI effect can only vary across intersection types.
+  - Intersection cells in both candidate splits give best-case intervals of about ±14–31%:
+    - wide (≥ 3 lanes) vs narrow
+    - high vs low foot traffic, split at the camera-site median of 519
+  - Mid-block sites (72% of candidates) would take the pooled effect.
+- Do mid-block sites under-count crashes? They average 0.28 crashes a year against 2.0 at intersections, camera or not. Crashes near either end go to the intersection, and LION cuts streets into short segments. This is a site-construction question for preprocessing.
 
 ## External data
 - **Pending, don't build against yet:** DOT crash narratives (MV-104), which may be released later for QA/QC.

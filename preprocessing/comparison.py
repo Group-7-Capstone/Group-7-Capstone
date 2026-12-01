@@ -4,7 +4,9 @@
 ever-observed buffer flag, and `first_exposure_date` (the earliest activation of
 any camera within the buffer). `exposure_status` turns that into a per-site-year
 status for the staggered EB comparison pool: a site-year is `unexposed` until a
-camera within the buffer activates, then `exposed` for good.
+camera within the buffer activates, then `exposed` for good. `treated_sites` turns
+speed cameras (with #63 neighbor status) into one row per camera site with its
+cohort and before/after years.
 """
 
 import logging
@@ -13,7 +15,8 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 
-from preprocessing.config import SiteConfig
+from preprocessing.config import PanelConfig, SiteConfig
+from preprocessing.panel import nearest_site
 
 log = logging.getLogger(__name__)
 
@@ -123,4 +126,48 @@ def exposure_status(panel: pd.DataFrame, flags: pd.DataFrame) -> pd.DataFrame:
     out = panel.assign(comparison_status=pd.Categorical(
         status, categories=["unexposed", "exposed", "camera_site"]))
     log.info("exposure_status: %s", out.comparison_status.value_counts().to_dict())
+    return out
+
+
+def treated_sites(
+    cameras: pd.DataFrame, sites: pd.DataFrame, config: PanelConfig
+) -> pd.DataFrame:
+    """One row per speed-camera site for the EB before-after comparison.
+
+    `cameras` is `camera_neighbors.load_camera_neighbors()[0]`: merged speed cameras
+    with projected `x`, `y`, `activation_date`, `last_ticket_date`, `left_censored`
+    and `neighbor_status`. Each camera goes to the nearest site within
+    `camera_radius_ft` (as `assign_cameras`); unmatched cameras are dropped (logged).
+
+    A site with several cameras takes its earliest activation, that camera's
+    `neighbor_status`, the latest `last_ticket_date`, and is `left_censored` if any
+    camera is. Windows exclude the activation year itself:
+    - `before_years`: `first_year` to activation - 1.
+    - `after_years`: activation + 1 to the earlier of `last_year` and the year of
+      the last ticket, so a camera that moved stops counting at the old site.
+    `in_cohort` keeps sites that are not left-censored, have at least one before
+    and one after year (cohorts `first_year`+1 to `last_year`-1 at most).
+    """
+    cams = cameras.assign(site_id=nearest_site(cameras, sites, config))
+    log.info("treated_sites: dropped %d cameras with no site", cams.site_id.isna().sum())
+    cams = cams[cams.site_id.notna()].sort_values(["site_id", "activation_date"])
+    out = cams.groupby("site_id").agg(
+        activation_date=("activation_date", "first"),
+        neighbor_status=("neighbor_status", "first"),
+        last_ticket_date=("last_ticket_date", "max"),
+        left_censored=("left_censored", "any"),
+        n_cameras=("camera_id", "size"),
+    ).reset_index()
+    cohort = out.activation_date.dt.year
+    after_end = np.minimum(out.last_ticket_date.dt.year, config.last_year)
+    out["cohort"] = cohort
+    out["before_years"] = (cohort - config.first_year).clip(lower=0)
+    out["after_years"] = (after_end - cohort).clip(lower=0)
+    out["in_cohort"] = ~out.left_censored & (out.before_years > 0) & (out.after_years > 0)
+    log.info(
+        "treated_sites: %d camera sites; %d in cohort (%d left-censored, %d without a "
+        "before or after year)",
+        len(out), out.in_cohort.sum(), out.left_censored.sum(),
+        (~out.left_censored & ~out.in_cohort).sum(),
+    )
     return out
