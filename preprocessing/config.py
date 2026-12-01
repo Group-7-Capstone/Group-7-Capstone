@@ -104,6 +104,10 @@ class PanelConfig:
     night_hours: tuple[int, int] = (22, 6)
     # A camera belongs to the nearest site centroid within this many feet.
     camera_radius_ft: float = 150.0
+    # EB comparison pool (#27): a site counts as exposed once a speed camera within
+    # this straight-line distance activates. 1/4 mi matches the #63 neighbor radius;
+    # sensitivity at 500 ft and 1/2 mi.
+    comparison_buffer_ft: float = 1320.0
 
 
 @dataclass(frozen=True)

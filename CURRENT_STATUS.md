@@ -14,7 +14,7 @@ DOT agreed (Nov 2026) that we focus on **speed cameras**. About 3,000 speed came
 | KSI risk model | `NegativeBinomialModel` with top-k and calibration validation (midterm notebook) | Done. Still to do: exclude or flag sites that already have a camera, so risk means "without a camera" |
 | Speed-camera activation dates | `camera_activation_dates.csv` | Needs a speed-specific rule (see below) |
 | Speed-camera locations | `camera_locations.py`, `camera_directions.py` | Needs a location check (see below) |
-| Comparison group | Sites without cameras, minus a buffer around cameras (#27) | To do |
+| Comparison group | Staggered: a non-camera site-year is `unexposed` until a speed camera within ¼ mi activates, then `exposed` for good (`preprocessing/comparison.py`, #27). Isolated/cluster cameras are compared with unexposed site-years (first-camera effect); neighbor-already-active cameras (#63) with exposed ones (marginal effect). Unexposed sites at ¼ mi: 128k in 2017, 37k in 2025 | In review. Next: sizing notebook for site types |
 | Baseline | Model fit on comparison sites using site features only (no crash history), then Empirical Bayes expected crashes for camera sites with yearly adjustment factors | To do |
 | Camera effect | EB before–after at camera sites, grouped by 3–4 site types chosen in advance. Checks: staggered rollout; enforced vs. unenforced hours; the August 2022 switch to 24/7 | To do |
 | Placement comparison | Benefit = risk × effect. Compare uniform, most-dangerous-first, status quo and risk × effect, with a stress test that shrinks the differences in effect between site types | To do |
