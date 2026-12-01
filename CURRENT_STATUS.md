@@ -34,14 +34,13 @@ DOT agreed (Nov 2026) that we focus on **speed cameras**. About 3,000 speed came
 
 ## Open decisions
 - Which layer holds the benefit calculation and the placement comparison?
-- Which 3–4 site types the effect may vary by. Fix these before looking at results. Sizing (`experiments/eb_group_sizing.ipynb`, #72, counts only):
-  - 2018–24 cohorts: 773 first-camera sites (209 after-period KSI) and 1,289 marginal sites (294).
-  - Mid-block camera sites have 1–3 after-period KSI per cell, so a KSI effect can only vary across intersection types.
-  - Intersection cells in both candidate splits give best-case intervals of about ±14–31%:
-    - wide (≥ 3 lanes) vs narrow
-    - high vs low foot traffic, split at the camera-site median of 519
-  - Mid-block sites (72% of candidates) would take the pooled effect.
-- Do mid-block sites under-count crashes? They average 0.28 crashes a year against 2.0 at intersections, camera or not. Crashes near either end go to the intersection, and LION cuts streets into short segments. This is a site-construction question for preprocessing.
+- **Site types: decided Nov 30, foot-traffic split.** Intersections split into high vs. low NYC Walks foot traffic, cut at the camera-site median (519 people in three weekday peak hours). Sizing is in `experiments/eb_group_sizing.ipynb` (#72): those cells give best-case intervals of about ±14% and ±27–31%. Mid-block handling waits on the check below.
+- **Mid-block sites under-count crashes because of how NYPD records location, not how the sites are built.**
+  - 49% of crashes (58% of KSI) are recorded as "on X at Y". These are geocoded exactly to the intersection (98% within 2 ft), wherever along the block they happened.
+  - Only address-coded crashes (27%; 18% of KSI) carry a real mid-block location. Even 37% of those fall within 100 ft of an intersection and go to it.
+  - So a mid-block camera's KSI crashes mostly land at the intersections at either end of its block. A mid-block site's own count is close to "address-coded crashes only".
+  - Options: treat a camera's block plus its two end intersections as one unit, or give mid-block sites the pooled effect. Decide before any effects are estimated.
+- **Crash cache column swap:** in our `crashes` table, `cross_street_name` holds house-number addresses and `off_street_name` holds cross streets. No code reads them yet; check `data/download.py` before anyone does.
 
 ## External data
 - **Pending, don't build against yet:** DOT crash narratives (MV-104), which may be released later for QA/QC.
