@@ -1,0 +1,48 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from model.empirical_bayes import eb_expected, site_period_sums
+
+
+def test_eb_expected_hand_computed():
+    # alpha 0.5, mu 2 over the before-period: w = 1 / (1 + 1) = 0.5.
+    out = eb_expected(pd.Series([2.0]), pd.Series([6]), pd.Series([3.0]), 0.5).iloc[0]
+    assert out.weight == pytest.approx(0.5)
+    assert out.eb_before == pytest.approx(4.0)  # halfway between 2 and 6
+    assert out.var_before == pytest.approx(2.0)  # (1 - 0.5) * 4
+    assert out.ratio == pytest.approx(1.5)
+    assert out.expected_after == pytest.approx(6.0)
+    assert out.var_after == pytest.approx(4.5)  # 1.5**2 * 2
+
+
+def test_eb_expected_weight_limits():
+    # Tiny mu: EB leans on the SPF. Huge mu: EB leans on the site's own record.
+    alpha = pd.Series([1.0, 100.0])  # per-site dispersion, as when SPFs differ
+    out = eb_expected(pd.Series([1e-4, 1e4]), pd.Series([5, 5]), pd.Series([1e-4, 1e4]), alpha)
+    assert out.eb_before.iloc[0] == pytest.approx(1e-4, abs=1e-3)
+    assert out.eb_before.iloc[1] == pytest.approx(5, abs=1e-2)
+
+
+def test_eb_expected_rejects_bad_inputs():
+    with pytest.raises(ValueError):
+        eb_expected(pd.Series([0.0]), pd.Series([1]), pd.Series([1.0]), 1.0)
+    with pytest.raises(ValueError):
+        eb_expected(pd.Series([1.0]), pd.Series([-1]), pd.Series([1.0]), 1.0)
+
+
+def test_site_period_sums_excludes_activation_year_and_after_window():
+    rows = pd.DataFrame({"site_id": [1] * 6, "year": range(2017, 2023),
+                         "ksi": [1, 2, 9, 0, 1, 5]})
+    sites = pd.DataFrame({"site_id": [1], "cohort": [2019], "after_years": [2]})
+    out = site_period_sums(rows, sites, pd.Series(np.full(6, 0.5)))
+    # Before 2017-18; 2019 (activation) excluded; after 2020-21; 2022 is past the window.
+    assert out.loc[1].tolist() == [1.0, 3, 1.0]
+    assert "after_obs" not in out
+
+
+def test_site_period_sums_requires_both_periods():
+    rows = pd.DataFrame({"site_id": [1, 1], "year": [2018, 2019], "ksi": [0, 0]})
+    sites = pd.DataFrame({"site_id": [1], "cohort": [2018], "after_years": [1]})
+    with pytest.raises(ValueError, match="no before"):
+        site_period_sums(rows, sites, pd.Series([0.1, 0.1]))

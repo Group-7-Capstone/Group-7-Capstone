@@ -54,6 +54,21 @@ def add_spf_features(rows: pd.DataFrame, sites: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+SITE_TYPES = ["Intersection, high foot traffic", "Intersection, low foot traffic", "Mid-block"]
+
+
+def add_site_type(rows: pd.DataFrame, config: PanelConfig) -> pd.DataFrame:
+    """Add `site_type` (one of `SITE_TYPES`): intersections split at
+    `config.foot_traffic_cut` people in the weekday peak hours, mid-block sites
+    together (they take the pooled effect). Sites without NYC Walks data carry the
+    median-filled volume from `add_pedestrian_features`, which is below the cut."""
+    high = rows["log_ped_volume"] >= np.log1p(config.foot_traffic_cut)
+    site_type = np.where(
+        rows["midblock"] == 1, SITE_TYPES[2], np.where(high, SITE_TYPES[0], SITE_TYPES[1])
+    )
+    return rows.assign(site_type=pd.Categorical(site_type, SITE_TYPES))
+
+
 def load_eb_panel(
     crash_config: CrashConfig | None = None,
     site_config: SiteConfig | None = None,
@@ -88,6 +103,7 @@ def load_eb_panel(
         rows, load_pedestrian_features(sites, site_config=site_config)
     )
     rows = add_spf_features(add_site_features(rows, sites), sites)
+    rows = add_site_type(rows, config)
 
     cameras = assign_cameras(
         read_camera_data("camera_activation_dates"), sites, site_config, config
