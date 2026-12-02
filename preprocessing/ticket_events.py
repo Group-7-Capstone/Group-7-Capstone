@@ -20,7 +20,8 @@ import pandas as pd
 from data.reader import read_camera_data
 from preprocessing.camera_neighbors import merge_camera_locations, neighbor_pairs
 from preprocessing.cameras import SPEED, load_weekly_tickets
-from preprocessing.config import CameraNeighborConfig, TicketEventConfig
+from preprocessing.config import CameraNeighborConfig, SiteConfig, TicketEventConfig
+from preprocessing.sites import project_coordinates
 
 log = logging.getLogger(__name__)
 
@@ -88,7 +89,9 @@ def select_events(
         - shift
     )
     ev["window_start"] = ev["event_week"] - config.window_weeks * WEEK
-    ev["window_end"] = ev["event_week"] + config.window_weeks * WEEK
+    ev["window_end"] = (
+        ev["event_week"] + (config.weeks_after or config.window_weeks) * WEEK
+    )
     n1 = len(ev)
     ev = ev[ev["camera_id"].map(cam["last_ticket_date"]) >= ev["window_end"]]
     n2 = len(ev)
@@ -206,6 +209,75 @@ def stack_event_panel(
     )
 
 
+def camera_approaches(cameras: pd.DataFrame, directions: pd.DataFrame) -> pd.DataFrame:
+    """Per speed camera, from `camera_directions.csv`: `streets` (set of LION
+    streets), `n_directions`, the single approach's `bearing_deg` and
+    `bearing_confidence` (NA if not exactly one), and projected `x`, `y`."""
+    queries = cameras[["camera_id", "search_queries"]].assign(
+        search_query=cameras["search_queries"].str.split(" | ", regex=False)
+    )
+    rows = directions[directions["violation_code"] == SPEED].merge(
+        queries.explode("search_query")[["camera_id", "search_query"]],
+        on="search_query",
+    )
+    rows = project_coordinates(rows, SiteConfig())
+    out = rows.groupby("camera_id").agg(
+        streets=("lion_street", lambda s: frozenset(s.dropna())),
+        n_directions=("direction", "nunique"),
+        bearing_deg=("bearing_deg", "first"),
+        bearing_confidence=("bearing_confidence", "first"),
+        x=("x", "mean"),
+        y=("y", "mean"),
+    )
+    single = out["n_directions"] == 1
+    out.loc[~single, ["bearing_deg", "bearing_confidence"]] = np.nan
+    log.info(
+        "camera_approaches: %d of %d cameras have direction rows, %d with one approach",
+        len(out),
+        len(cameras),
+        single.sum(),
+    )
+    return out
+
+
+def add_event_geometry(
+    events: pd.DataFrame,
+    cameras: pd.DataFrame,
+    directions: pd.DataFrame,
+    config: TicketEventConfig,
+) -> pd.DataFrame:
+    """Add `same_street` (A and B share a LION street) and `b_upstream`: on the same
+    street, with A enforcing one approach at a usable bearing confidence, True if the
+    vector from A to B points against A's travel bearing (drivers pass B first).
+    NA otherwise."""
+    ap = camera_approaches(cameras, directions)
+    a = ap.reindex(events["camera_id"]).reset_index(drop=True)
+    b = ap.reindex(events["neighbor_id"]).reset_index(drop=True)
+    same = pd.Series(
+        [
+            isinstance(sa, frozenset) and isinstance(sb, frozenset) and bool(sa & sb)
+            for sa, sb in zip(a["streets"], b["streets"])
+        ]
+    )
+    to_b = np.degrees(np.arctan2(b["x"] - a["x"], b["y"] - a["y"])) % 360
+    angle = np.abs((to_b - a["bearing_deg"] + 180) % 360 - 180)
+    usable = same & a["bearing_confidence"].isin(config.bearing_confidences)
+    upstream = pd.Series(pd.NA, index=a.index, dtype="boolean")
+    upstream[usable] = angle[usable] > 90
+    out = events.reset_index(drop=True).assign(
+        same_street=same.to_numpy(), b_upstream=upstream.to_numpy()
+    )
+    log.info(
+        "add_event_geometry: %d of %d events on the same street; %d upstream, %d "
+        "downstream",
+        out["same_street"].sum(),
+        len(out),
+        (out["b_upstream"] == True).sum(),
+        (out["b_upstream"] == False).sum(),
+    )
+    return out
+
+
 def load_ticket_event_panel(
     config: TicketEventConfig | None = None,
     weekly: pd.DataFrame | None = None,
@@ -226,4 +298,7 @@ def load_ticket_event_panel(
     events = select_events(cameras, pairs, enforced, config)
     controls = select_controls(events, cameras, pairs, config)
     tickets = camera_weekly_tickets(weekly, cameras)
+    events = add_event_geometry(
+        events, cameras, read_camera_data("camera_directions"), config
+    )
     return stack_event_panel(events, controls, tickets, enforced), events
