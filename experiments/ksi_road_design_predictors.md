@@ -1,14 +1,14 @@
-# Q2: Road design and KSI risk, plus camera directions
+# Road design and KSI risk, plus camera directions
 
-*Branch `eric-roadway-features`, October 29, 2026. Notebook: `experiments/q2_roadway_attributes.ipynb`.*
+*Branch `eric-roadway-features`, October 29, 2026. Notebook: `experiments/ksi_road_design_predictors.ipynb`.*
 
 ## The question
 
-Q1 (`q1_ksi_risk.ipynb`) ranks crash sites by their expected KSI (killed or seriously injured) crashes next year, using crash history only. Q2 asks whether the road itself (intersection layout, lanes, width, speed limit, road type) explains KSI risk beyond that history, and whether it improves the ranking.
+The crash-history model (`ksi_crash_history_predictors.ipynb`) ranks crash sites by their expected KSI (killed or seriously injured) crashes next year, using crash history only. This analysis asks whether the road itself (intersection layout, lanes, width, speed limit, road type) explains KSI risk beyond that history, and whether it improves the ranking.
 
 ## Data and method
 
-- **Road attributes** come from DCP's LION street network (`data/lion/lion.gdb`). Every LION street within 100 ft of a Q1 site describes the site (`preprocessing/roadway.py`):
+- **Road attributes** come from DCP's LION street network (`data/lion/lion.gdb`). Every LION street within 100 ft of a site describes the site (`preprocessing/roadway.py`):
 
   | Group | Attributes |
   |---|---|
@@ -18,7 +18,7 @@ Q1 (`q1_ksi_risk.ipynb`) ranks crash sites by their expected KSI (killed or seri
   | Road type | one-way, highway or ramp, bike lane, truck route |
 
   99% of sites have a value for each attribute. Missing values are filled with the median and flagged.
-- **Model and testing:** Q1's negative binomial model and validation, unchanged. The model is trained on earlier years and tested on 2024 and 2025: for 2024, it is fit on 2022–2023 and its predictions are compared with actual 2024 KSI crashes, then the same for 2025. A site's inputs are always its previous three years of crashes, and sites were defined using only crashes before 2024.
+- **Model and testing:** the crash-history model's negative binomial model and validation, unchanged. The model is trained on earlier years and tested on 2024 and 2025: for 2024, it is fit on 2022–2023 and its predictions are compared with actual 2024 KSI crashes, then the same for 2025. A site's inputs are always its previous three years of crashes, and sites were defined using only crashes before 2024.
 - **Metrics:**
   - **Top-k capture:** the share of next year's KSI crashes that happen at the model's top 100 or top 1,000 sites.
   - **Deviance:** how close predicted counts are to actual counts at every site; lower is better.
@@ -27,9 +27,9 @@ Q1 (`q1_ksi_risk.ipynb`) ranks crash sites by their expected KSI (killed or seri
 
 ### 1. Road attributes barely change the ranking
 
-| Model | Top 100 | Top 1,000 | Deviance vs. Q1 |
+| Model | Top 100 | Top 1,000 | Deviance vs. history only |
 |---|---|---|---|
-| Crash history only (Q1) | 2.6% | 15.8% | n/a (baseline) |
+| Crash history only | 2.6% | 15.8% | n/a (baseline) |
 | + intersection | 2.8% | 16.0% | −1.6% |
 | + size | 2.3% | 15.7% | −0.7% |
 | + speed limit | 2.7% | 15.8% | −0.1% |
@@ -78,7 +78,7 @@ With no crash history at all, road attributes capture 7% of next year's KSI cras
 - **The intersection effect is partly how sites are defined.** A 100 ft circle at an intersection covers several approaches; mid-block it covers one stretch of street.
 - **LION is a 2026 snapshot** applied to 2022–2025 crashes. Bike lanes and road diets are often added because of crashes, which can inflate their apparent effect.
 - **Wide divided roads may be undercounted.** A 100 ft radius can catch only one of their two roadbeds.
-- **Only two test years,** and calibration (are the predicted counts right, not just the ranking?) wasn't rerun for Q2.
+- **Only two test years,** and calibration (are the predicted counts right, not just the ranking?) wasn't rerun for this analysis.
 - **These are associations, not causal effects.**
 
 ## Camera directions and locations
@@ -89,17 +89,17 @@ New code: `preprocessing/camera_directions.py` and `preprocessing/camera_locatio
 - **Compass bearing.** Each direction is converted to a real heading using the camera's street in LION. A check: Manhattan avenue cameras marked "northbound" come out at a median of 29°, which is exactly the tilt of Manhattan's grid. 94% of approaches get a bearing.
 - **Camera locations corrected.** The original geocodes in `camera_activation_dates.csv` misplace many cameras. Re-placing each camera at the LION intersection named in its own tickets moved 1 in 4 speed camera approaches more than 500 ft. Checked against the borough recorded on each location's tickets, borough agreement rose from 91.3% to 97.4% overall. For mid-block cameras that LION moved, it rose from 68% to 99%.
 - **What "direction" means.** It is the direction of the ticketed traffic, not confirmed lens orientation. NYC cameras photograph from behind, but this should be confirmed with DOT before saying where a camera faces.
-- **Consequence for Q1.** Q1 assigns cameras to sites using the original coordinates, so about a quarter of speed cameras may be attached to the wrong site.
+- **Consequence for the crash-history model.** It assigns cameras to sites using the original coordinates, so about a quarter of speed cameras may be attached to the wrong site.
 
 ## Next experiments
 
 In rough priority order.
 
-1. **Add traffic volume.** Join NYC DOT Automated Traffic Volume Counts (NYC Open Data) to sites, and rerun Q2 on the sites with counts. This is the only way to separate "badly designed" from "busy," so it comes first. Counts cover only some streets, so start with the subset of sites that have them.
-2. **Rerun Q1 with the corrected camera locations.** Use the LION-based coordinates from `camera_directions.csv` in `assign_cameras` and check whether the camera flags and no-camera-site results change. This is a small change with a large data-quality payoff.
-3. **Calibration and per-year results for Q2.** Use `calibration_table` and report 2024 and 2025 separately, to show whether predicted counts are right and how stable the gains are.
+1. **Add traffic volume.** Join NYC DOT Automated Traffic Volume Counts (NYC Open Data) to sites, and rerun this analysis on the sites with counts. This is the only way to separate "badly designed" from "busy," so it comes first. Counts cover only some streets, so start with the subset of sites that have them.
+2. **Rerun the crash-history model with the corrected camera locations.** Use the LION-based coordinates from `camera_directions.csv` in `assign_cameras` and check whether the camera flags and no-camera-site results change. This is a small change with a large data-quality payoff.
+3. **Calibration and per-year results for this analysis.** Use `calibration_table` and report 2024 and 2025 separately, to show whether predicted counts are right and how stable the gains are.
 4. **Design-only risk map (all intersections).** Use every LION intersection as the unit, including ones with zero crashes, and fit a model on design (and volume) only. This finds risky places without a crash record, which crash-built sites can't.
-5. **Camera effectiveness by approach.** At intersections where a camera enforces one direction, compare crash trends on the enforced vs. unenforced approaches before and after activation. Both approaches share the same intersection, weather and neighborhood, so this is a much fairer comparison than DOT's before/after numbers, which Q1 showed fall about two-thirds on their own at high-KSI sites. Add matched comparison sites from the Q1 risk scores.
+5. **Camera effectiveness by approach.** At intersections where a camera enforces one direction, compare crash trends on the enforced vs. unenforced approaches before and after activation. Both approaches share the same intersection, weather and neighborhood, so this is a much fairer comparison than DOT's before/after numbers, which the crash-history notebook showed fall about two-thirds on their own at high-KSI sites. Add matched comparison sites from the crash-history risk scores.
 6. **Non-linear model.** Gradient boosting with a Poisson objective, explained with SHAP, in the same validation. It tests interactions such as wide road × high speed and whether the negative binomial leaves accuracy on the table. A Vertex AI AutoML Tabular run is a cheap benchmark here; nothing else so far needs cloud compute.
 7. **Historical LION.** Use LION releases from each year so road attributes match the crash year. This removes the snapshot leak and enables before/after studies of road redesigns (road diets, bike lanes).
 8. **Validate by area as well as by year.** Hold out whole neighborhoods to check that results aren't driven by nearby sites sharing conditions.
@@ -108,5 +108,5 @@ In rough priority order.
 
 - **Commit the derived camera CSVs?** Should `camera_directions.csv` and the 2026 permanent-camera file with directions be committed for teammates without the raw tickets? AGENTS.md says not to commit data, but `data/camera_data/*.csv` is already shared.
 - **Camera orientation:** confirm with DOT that cameras photograph the ticketed traffic from behind.
-- **Q1 coordinates:** should Q1 switch to the LION-based camera locations (next experiment 2)?
-- **PR split:** the branch holds two pieces of work, so it should become two PRs under about 500 lines each: (a) road attributes and Q2, (b) camera directions and locations.
+- **Camera coordinates:** should the crash-history model switch to the LION-based camera locations (next experiment 2)?
+- **PR split:** the branch holds two pieces of work, so it should become two PRs under about 500 lines each: (a) road attributes and this analysis, (b) camera directions and locations.
