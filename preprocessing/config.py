@@ -166,6 +166,26 @@ class RoadwayConfig:
     )
 
 
+
+@dataclass(frozen=True)
+class StaggeredConfig:
+    """Windows for the staggered comparison with not-yet-treated camera sites (#87).
+
+    For a cohort g (cameras activated in year g): before = the `max_before_years`
+    years up to g - anticipation_years - 1 (not before `PanelConfig.first_year`);
+    g - anticipation_years to g are dropped (installation, signs, partial year);
+    after = g + 1 to g + after_years. Clean comparison sites activate in
+    g + after_years + anticipation_years + 1 or later, so they have no camera and
+    no anticipation year through the window.
+    """
+
+    first_cohort: int = 2019  # 2018 has no before-year once g - 1 is dropped
+    last_cohort: int = 2022  # 2023+ have no clean comparison sites by 2026
+    max_before_years: int = 3
+    anticipation_years: int = 1
+    after_years: int = 2
+
+
 # Raw camera ticket tables (one per fiscal year), already filtered to camera
 # violation codes at pull time.
 TICKET_TABLES = tuple(f"tickets_fy{y}" for y in range(2017, 2028))

@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 
-from preprocessing.config import PanelConfig, SiteConfig
+from preprocessing.config import PanelConfig, SiteConfig, StaggeredConfig
 from preprocessing.panel import nearest_site
 
 log = logging.getLogger(__name__)
@@ -171,3 +171,61 @@ def treated_sites(
         (~out.left_censored & ~out.in_cohort).sum(),
     )
     return out
+
+
+FIRST_CAMERA = ("isolated", "cluster")
+
+
+def stacked_cohorts(
+    rows: pd.DataFrame,
+    treated: pd.DataFrame,
+    config: StaggeredConfig,
+    panel_config: PanelConfig,
+) -> pd.DataFrame:
+    """Site-years for the staggered comparison with not-yet-treated camera sites (#87).
+
+    For each cohort g in `config.first_cohort`..`config.last_cohort`:
+    - **treated**: first-camera sites (`neighbor_status` isolated or cluster), not
+      left-censored, activated in g and still ticketing through g + after_years;
+    - **comparison**: camera sites of any neighbor status, not left-censored,
+      activated in g + after_years + anticipation_years + 1 or later.
+    Rows cover the before years (see `StaggeredConfig`) and g + 1 .. g + after_years;
+    `event_time` = year - g. `rows` are site-years (`load_eb_panel`); `treated` is
+    `treated_sites` output, which has every camera site with its `cohort`.
+    """
+    lead = config.after_years + config.anticipation_years + 1
+    last_year = treated["last_ticket_date"].dt.year
+    parts = []
+    for g in range(config.first_cohort, config.last_cohort + 1):
+        before = range(
+            max(panel_config.first_year, g - config.anticipation_years - config.max_before_years),
+            g - config.anticipation_years,
+        )
+        after = range(g + 1, g + config.after_years + 1)
+        ok = ~treated["left_censored"]
+        is_treated = (
+            ok
+            & (treated["cohort"] == g)
+            & treated["neighbor_status"].isin(FIRST_CAMERA)
+            & (last_year >= g + config.after_years)
+        )
+        is_control = ok & (treated["cohort"] >= g + lead)
+        roles = pd.concat(
+            [
+                treated.loc[is_treated, ["site_id"]].assign(role="treated"),
+                treated.loc[is_control, ["site_id"]].assign(role="comparison"),
+            ]
+        )
+        years = rows[rows["year"].isin([*before, *after])]
+        part = years.merge(roles, on="site_id").assign(cohort=g)
+        part["event_time"] = part["year"] - g
+        parts.append(part)
+        log.info(
+            "stacked_cohorts: cohort %d: %d treated, %d comparison sites; before %s, after %s",
+            g,
+            is_treated.sum(),
+            is_control.sum(),
+            f"{before.start}-{before.stop - 1}" if len(before) else "none",
+            f"{after.start}-{after.stop - 1}",
+        )
+    return pd.concat(parts, ignore_index=True)

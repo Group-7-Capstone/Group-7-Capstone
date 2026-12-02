@@ -117,6 +117,11 @@ def load_eb_panel(
         set(cameras["site_id"].dropna()) | set(treated["site_id"])
     )
     rows = exposure_status(rows, flags)
+    # Year a speed camera within the buffer first activated (any camera, own included);
+    # used to keep comparison sites free of nearby cameras (#87).
+    rows["first_exposure_year"] = rows["site_id"].map(
+        flags.set_index("site_id")["first_exposure_date"].dt.year
+    )
     features = sorted(set(SPF_FEATURES["intersection"] + SPF_FEATURES["mid-block"]))
     missing = rows[features].isna().any(axis=1).sum()
     if missing:
