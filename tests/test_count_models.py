@@ -35,3 +35,17 @@ def test_unseen_years_get_the_latest_training_year_effect():
     pred = model.predict(pd.DataFrame({"x": [0.0, 0.0], "year": [2021, 2024]}))
 
     assert pred.iloc[0] == pred.iloc[1]
+
+
+def test_negative_binomial_start_alpha_fits_rare_outcome():
+    rng = np.random.default_rng(0)
+    n = 20_000
+    x = rng.normal(size=n)
+    year = rng.choice([2017, 2018], size=n)
+    mu = np.exp(-4 + 0.5 * x)  # rare counts, like KSI on site features only
+    y = rng.negative_binomial(1 / 2.0, 1 / (1 + 2.0 * mu))
+    X = pd.DataFrame({"x": x, "year": year})
+    model = NegativeBinomialModel(["x"], start_alpha=1.0).fit(X, pd.Series(y))
+    assert model.result_.mle_retvals["converged"]
+    assert abs(model.result_.params["x"] - 0.5) < 0.25
+    assert model.predict(X).between(0, 1).all()

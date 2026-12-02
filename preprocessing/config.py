@@ -149,6 +149,17 @@ class RoadwayConfig:
         (2025, "24d"),
         (2026, "25d"),
     )
+    # Same rule for 2017-2021, used by the EB baseline (#75); the risk model only
+    # needs `release_by_year`. 16d lacks POSTED_SPEED and 16d-19d lack
+    # TRUCK_ROUTE_TYPE; `load_roadway_features_by_year` fills those from the site's
+    # nearest later release.
+    early_release_by_year: tuple[tuple[int, str], ...] = (
+        (2017, "16d"),
+        (2018, "17d"),
+        (2019, "18d"),
+        (2020, "19d"),
+        (2021, "20d"),
+    )
 
 
 # Raw camera ticket tables (one per fiscal year), already filtered to camera

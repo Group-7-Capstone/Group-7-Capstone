@@ -109,3 +109,29 @@ def test_pooled_holdout_scores_from_window_start_and_sums_sites():
     assert totals["pred"].to_dict() == {0: 2.0, 1: 0.0}
     capture = metrics.query("metric == 'capture'")["value"].iloc[0]
     assert capture == 0.75
+
+
+def test_site_holdout_mask_keeps_sites_whole():
+    from validation.validate import site_holdout_mask
+
+    groups = pd.Series(np.repeat(np.arange(100), 3))
+    mask = site_holdout_mask(groups, 0.2, seed=1)
+    held = pd.Series(mask).groupby(groups).agg(["all", "any"])
+    assert (held["all"] == held["any"]).all()  # every site is fully in or out
+    assert held["all"].sum() == 20
+    assert (mask == site_holdout_mask(groups, 0.2, seed=1)).all()
+
+
+def test_cure_table_accumulates_by_value_with_band():
+    from validation.validate import cure_table
+
+    y = pd.Series([1, 0, 2, 0])
+    pred = pd.Series([0.5, 0.5, 1.0, 1.0])
+    by = pd.Series([2.0, 1.0, 2.0, 3.0])
+    t = cure_table(y, pred, by)
+    assert t.by.tolist() == [1.0, 2.0, 3.0]
+    # residuals: by=1 -> -0.5; by=2 -> 0.5 + 1.0; by=3 -> -1.0
+    assert np.allclose(t.cum_resid, [-0.5, 1.0, 0.0])
+    assert t.cum_rows.tolist() == [1, 3, 4]
+    assert t.band.iloc[-1] == 0  # the band closes at the end
+    assert (t.band >= 0).all()

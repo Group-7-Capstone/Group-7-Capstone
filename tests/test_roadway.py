@@ -182,3 +182,33 @@ def test_add_roadway_features_matches_site_and_year_when_given():
     panel = pd.DataFrame({"site_id": [1, 1], "year": [2024, 2025]})
     out = add_roadway_features(panel, roadway)
     assert out["one_way"].tolist() == [0, 1]
+
+
+def test_fill_absent_fields_uses_nearest_later_release():
+    from preprocessing.roadway import fill_absent_fields
+
+    by_year = pd.DataFrame({
+        "site_id": [1, 1, 1, 2, 2, 2],
+        "year": [2017, 2018, 2019] * 2,
+        # 2017's release lacked both fields (all NA that year).
+        "speed_limit": [pd.NA, 30, 25, pd.NA, 25, 25],
+        "truck_route": [pd.NA, pd.NA, True, pd.NA, pd.NA, False],
+        "lanes": [2, 2, 2, 4, None, 4],
+    })
+    out = fill_absent_fields(by_year).set_index(["site_id", "year"])
+    assert out.loc[(1, 2017), "speed_limit"] == 30
+    assert out.loc[(1, 2017), "truck_route"] and out.loc[(1, 2018), "truck_route"]
+    assert not out.loc[(2, 2017), "truck_route"]
+    # Ordinary gaps in fields every release has are left alone.
+    assert pd.isna(out.loc[(2, 2018), "lanes"])
+
+
+def test_fill_absent_fields_keeps_partially_missing_years():
+    from preprocessing.roadway import fill_absent_fields
+
+    by_year = pd.DataFrame({"site_id": [1, 2, 1, 2], "year": [2017, 2017, 2018, 2018],
+                            "speed_limit": [pd.NA, 25, 30, 30],
+                            "truck_route": [True, False, True, True]})
+    out = fill_absent_fields(by_year)
+    # 2017 has a value for site 2, so the field existed; site 1's NA stays.
+    assert out.speed_limit.isna().sum() == 1

@@ -18,6 +18,17 @@ The risk model uses whatever predicts best. The baseline has to stay unbiased fo
 
 **Step 1: the safety performance function (SPF).** A negative binomial model of crash counts on site features only: road design, intersection type, block length and pedestrian volume. It is fit on comparison sites, with year effects. For a camera site it gives μ, the expected crashes per year at a typical site like it. The model's overdispersion α measures how much sites vary beyond what the features explain.
 
+**As built (#75, `experiments/eb_spf.ipynb`):**
+- **Four SPFs:** the unexposed and exposed pools, each split into intersection and mid-block sites.
+- **Features and data:**
+  - Road features are year-matched for 2017–2025 (LION 16d–24d); fields missing from older releases are filled from the site's next release.
+  - Foot traffic has a squared term (`preprocessing.eb_panel.SPF_FEATURES`).
+  - The data come from `load_eb_panel`.
+- **Why this form:** of four candidate forms, scored on held-out comparison sites only, it had the best held-out deviance and the best calibration on the riskiest 1% of sites.
+- **Known limits:**
+  - **Top-end over-prediction.** It over-predicts the riskiest 1% of sites by 18–25%. Camera sites' μ is small (about 0.04–0.08 KSI a year), so EB puts most of its weight on μ (mean weight about 0.86), and the SPF's calibration where camera sites sit matters. The EB step checks both: see #77.
+  - **Exposed-pool trend.** At intersections, the exposed pool's year factors run 5–25% above the never-exposed pool's after 2020, probably because newly exposed sites join it each year. Resolve this before estimating the marginal effect.
+
 **Step 2: combine μ with the site's own record.** For a camera site with x crashes over its before-period of *n* years:
 
 ```

@@ -47,6 +47,9 @@ SEGMENT_COLUMNS = [
     "BikeLane",
     "TRUCK_ROUTE_TYPE",
 ]
+# Site features built from a LION field, set to NA when a release lacks the field
+# (older releases), so `load_roadway_features_by_year` can fill them.
+FIELD_FEATURES = {"POSTED_SPEED": "speed_limit", "TRUCK_ROUTE_TYPE": "truck_route"}
 # LION stores these as zero-padded text; 0 means "not recorded".
 CODED_NUMBERS = ["RW_TYPE", "POSTED_SPEED", "Number_Travel_Lanes", "Number_Park_Lanes"]
 ZERO_IS_MISSING = [
@@ -240,7 +243,11 @@ def load_roadway_features(
     """
     config = config or RoadwayConfig()
     site_config = site_config or SiteConfig()
-    segments = clean_segments(read_lion("lion", SEGMENT_COLUMNS, release), config)
+    raw = read_lion("lion", SEGMENT_COLUMNS, release)
+    absent = [c for c in SEGMENT_COLUMNS if c not in raw.columns]
+    if absent:
+        log.info("load_roadway_features: release %s lacks %s", release, absent)
+    segments = clean_segments(raw.assign(**{c: pd.NA for c in absent}), config)
     segments = segments.to_crs(site_config.crs)
     nodes = read_lion("node", ["NODEID"], release).to_crs(site_config.crs)
 
@@ -249,6 +256,9 @@ def load_roadway_features(
     )
     roads = site_segment_features(match_segments(sites, segments, config), config)
     out = intersections.merge(roads, on="site_id", how="left")
+    for field in absent:
+        if field in FIELD_FEATURES:
+            out[FIELD_FEATURES[field]] = pd.NA
     log.info(
         "load_roadway_features: %d of %d sites have no LION street within %.0f ft",
         out["n_streets"].isna().sum(),
@@ -262,16 +272,46 @@ def load_roadway_features_by_year(
     sites: pd.DataFrame,
     config: RoadwayConfig | None = None,
     site_config: SiteConfig | None = None,
+    releases: tuple[tuple[int, str], ...] | None = None,
 ) -> pd.DataFrame:
-    """`load_roadway_features` once per `release_by_year` entry, with a `year` column."""
+    """`load_roadway_features` once per (year, release), with a `year` column.
+
+    `releases` defaults to `config.release_by_year`; the EB baseline passes
+    `early_release_by_year + release_by_year`. Features a release can't provide
+    are filled by `fill_absent_fields`.
+    """
     config = config or RoadwayConfig()
-    return pd.concat(
+    releases = releases or config.release_by_year
+    by_year = pd.concat(
         [
             load_roadway_features(sites, config, site_config, release).assign(year=year)
-            for year, release in config.release_by_year
+            for year, release in releases
         ],
         ignore_index=True,
     )
+    return fill_absent_fields(by_year)
+
+
+def fill_absent_fields(by_year: pd.DataFrame) -> pd.DataFrame:
+    """Fill `FIELD_FEATURES` in years whose release lacked the field (all NA that
+    year) with the same site's value from the nearest later year that has it.
+    Speed limits and truck routes rarely change, and the gap is at most 4 years."""
+    out = by_year.sort_values(["site_id", "year"]).reset_index(drop=True)
+    for col in FIELD_FEATURES.values():
+        absent_years = out.groupby("year")[col].apply(lambda s: s.isna().all())
+        absent_years = absent_years[absent_years].index
+        if len(absent_years) == 0:
+            continue
+        filled = out[col].where(~out["year"].isin(absent_years))
+        filled = filled.groupby(out["site_id"]).bfill()
+        rows = out["year"].isin(absent_years)
+        out.loc[rows, col] = filled[rows]
+        log.info(
+            "fill_absent_fields: %s filled from a later release for years %s",
+            col,
+            list(absent_years),
+        )
+    return out
 
 
 def add_roadway_features(panel: pd.DataFrame, roadway: pd.DataFrame) -> pd.DataFrame:
