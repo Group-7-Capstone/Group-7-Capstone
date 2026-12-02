@@ -13,6 +13,7 @@ import pandas as pd
 from scipy.spatial import cKDTree
 
 from data.reader import read_camera_data, read_lion
+from preprocessing.base import cached_frames
 from preprocessing.config import CrashConfig, PanelConfig, RoadwayConfig, SiteConfig
 from preprocessing.crashes import load_crashes
 from preprocessing.pedestrians import PEDESTRIAN_FEATURES
@@ -318,6 +319,21 @@ def add_site_features(panel: pd.DataFrame, sites: pd.DataFrame) -> pd.DataFrame:
 
 
 def load_panel(
+    crash_config: CrashConfig | None = None,
+    site_config: SiteConfig | None = None,
+    config: PanelConfig | None = None,
+    cache: bool = True,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """`build_panel`, reused from `data/processed/` when nothing it depends on
+    changed (`preprocessing.base.cached_frames`). `cache=False` always rebuilds."""
+    if not cache:
+        return build_panel(crash_config, site_config, config)
+    key = [crash_config or CrashConfig(), site_config or SiteConfig(), config or PanelConfig()]
+    return cached_frames("risk_panel", key,
+                         lambda: build_panel(crash_config, site_config, config))
+
+
+def build_panel(
     crash_config: CrashConfig | None = None,
     site_config: SiteConfig | None = None,
     config: PanelConfig | None = None,

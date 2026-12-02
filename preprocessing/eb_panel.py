@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from data.reader import read_camera_data
+from preprocessing.base import cached_frames
 from preprocessing.camera_neighbors import load_camera_neighbors
 from preprocessing.comparison import comparison_sites, exposure_status, treated_sites
 from preprocessing.config import CrashConfig, PanelConfig, RoadwayConfig, SiteConfig
@@ -70,6 +71,26 @@ def add_site_type(rows: pd.DataFrame, config: PanelConfig) -> pd.DataFrame:
 
 
 def load_eb_panel(
+    crash_config: CrashConfig | None = None,
+    site_config: SiteConfig | None = None,
+    config: PanelConfig | None = None,
+    buffer_ft: float | None = None,
+    activations: pd.DataFrame | None = None,
+    cache: bool = True,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """`build_eb_panel`, reused from `data/processed/` when nothing it depends on
+    changed (`preprocessing.base.cached_frames`). `cache=False` always rebuilds."""
+    args = (crash_config, site_config, config, buffer_ft, activations)
+    if not cache:
+        return build_eb_panel(*args)
+    key = [crash_config or CrashConfig(), site_config or SiteConfig(),
+           config or PanelConfig(), buffer_ft, RoadwayConfig(),
+           None if activations is None
+           else int(pd.util.hash_pandas_object(activations, index=False).sum())]
+    return cached_frames("eb_panel", key, lambda: build_eb_panel(*args))
+
+
+def build_eb_panel(
     crash_config: CrashConfig | None = None,
     site_config: SiteConfig | None = None,
     config: PanelConfig | None = None,

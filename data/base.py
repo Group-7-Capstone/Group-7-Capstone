@@ -21,6 +21,8 @@ PROVENANCE_TABLE = "_provenance"
 LION_DIR = Path(__file__).resolve().parent / "lion"
 # MIT City Form Lab NYC Walks pedestrian network (`download.download_nycwalks`).
 NYCWALKS_DIR = Path(__file__).resolve().parent / "nycwalks"
+# Git-ignored cache of tables built by preprocessing/ (`preprocessing.base.cached_frames`).
+PROCESSED_DIR = Path(__file__).resolve().parent / "processed"
 
 
 def parquet_path(table_name: str) -> Path:
