@@ -21,7 +21,8 @@ data/ → preprocessing/ → model/ → validation/
 | `preprocessing/` | All cleaning, filtering, joins, spatial snapping and features, plus the inferred camera attributes |
 | `model/` | Fit models on preprocessed data |
 | `validation/` | Standard metrics and data QA/QC for any model |
-| `yourname/` | Place for R&D for each team member at the start |
+| `experiments/` | Analyses built on the layers, one question per notebook |
+| `archive/` | Early R&D notebooks by team member, kept for provenance (see its README) |
 | `tests/` | `pytest` tests |
 
 ### How the pieces fit
@@ -92,7 +93,7 @@ Every KSI model uses the defaults in `preprocessing/config.py` and `validation/v
 - **LION version:** road features are year-matched, but site locations still come from 26c, and a single release per year can't show changes within that year. Using the 26c snapshot instead overstated protected bike lanes by about a third and pushed their estimated risk from 1.00 up to 1.10.
 - **Speed camera locations:** cameras are geocoded to "street @ cross street," so most mid-block speed cameras land on intersection sites (#45).
 
-The weekly camera-effect model (`eric/`), the STGCN graph model (`jacob-branch`) and the ticket trends (`yihan/`) answer different questions and don't follow these defaults.
+The weekly camera-effect model (`archive/eric/`), the STGCN graph model (`jacob-branch`) and the ticket trends (`yihan/`) answer different questions and don't follow these defaults.
 
 **Pending:** DOT crash narratives (MV-104).
 

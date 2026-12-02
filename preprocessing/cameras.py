@@ -2,7 +2,7 @@
 
 There is no public install date, so a camera's activation is the first week of
 sustained ticketing: `min_consecutive_weeks` weeks in a row with at least
-`min_weekly_tickets` tickets. This replaces eric/camera_activation_inference.ipynb
+`min_weekly_tickets` tickets. This replaces archive/eric/camera_activation_inference.ipynb
 and adds DOT's speed-camera schedule (`speed_camera_schedule.csv`):
 
 - Speed cameras are only judged on weeks they were allowed to ticket. Before July

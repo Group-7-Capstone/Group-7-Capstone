@@ -249,7 +249,7 @@ class TicketEventConfig:
 class CameraDirectionConfig:
     ticket_tables: tuple[str, ...] = TICKET_TABLES
     # Tickets issued before this date are ignored (same cutoff as the activation
-    # notebook, eric/camera_activation_inference.ipynb).
+    # notebook, archive/eric/camera_activation_inference.ipynb).
     start_date: str = "2016-01-01"
     # A direction with less than this share of its location's tickets may be a data
     # entry error rather than a separately enforced approach; it gets low confidence.

@@ -57,7 +57,7 @@ HISTORY_FEATURES = [
 ]
 CRASH_TYPE_FEATURES = [f"log1p_{c}_lag3" for c in CRASH_TYPES]
 # From `add_recent_change` and `add_temporal_features` (Fei's night, weekend and
-# recent-change features, fei/temporal_features.py).
+# recent-change features, archive/fei/temporal_features.py).
 TEMPORAL_FEATURES = ["night_share", "weekend_share", "recent_change", "no_history"]
 FEATURE_SETS = {
     "history": HISTORY_FEATURES,
