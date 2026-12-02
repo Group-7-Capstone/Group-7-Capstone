@@ -116,6 +116,13 @@ benefit = expected KSI per year without a camera (B) × (1 − CMF of the site's
 
 This is expected KSI prevented per year, and the ranking follows it. A busy mid-block arterial with a strong camera effect can outrank a riskier intersection where cameras do little. Risk must mean "without a camera", so sites that already have a camera are excluded or flagged in B.
 
+**Which CMF (decided Dec 1, #80).** The camera effect is estimated on **injury crashes**. KSI is unusable for before–after comparisons spanning 2019: its coding change raised KSI 18% that year while injury crashes fell 5%, and the KSI effect came out at θ = 1.42 with the same excess in a placebo year before activation (#79).
+- **Rule:** benefit = KSI risk × (1 − injury CMF).
+- **Assumption:** cameras cut KSI at least as much as injury crashes.
+  - Why it holds: KSI crashes are a subset of injury crashes, and speed affects severity more than frequency.
+  - So the injury CMF most likely understates the KSI benefit.
+- **Checks:** KSI vs. injury θ by site type, and the stress test below.
+
 **3. Compare placement rules (E).** Give each rule the same number of cameras and count expected KSI prevented under each:
 - uniform placement
 - most-dangerous-first (risk only)
@@ -136,7 +143,7 @@ The **stress test** shrinks the differences between type CMFs step by step towar
 - The final buffer radius (#28).
 - Block-level check of mid-block effect and risk (#74).
 - Which layer holds the benefit calculation and the placement comparison (D, E).
-- Injury-crash and pedestrian-injury robustness checks: `NegativeBinomialModel` doesn't yet converge on those outcomes with the full road feature set.
+- **Later robustness checks:** injury crashes, and pedestrian KSI with foot traffic as its natural exposure. KSI mixes pedestrians, cyclists and vehicle occupants, and foot traffic is exposure only for pedestrians. The earlier convergence failure on these outcomes may be fixed by `start_alpha` (#76).
 
 ## References
 - Hauer, E. (1997). *Observational Before–After Studies in Road Safety.* Pergamon. The EB before–after method.
