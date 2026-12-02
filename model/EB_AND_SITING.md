@@ -8,7 +8,7 @@ How the Empirical Bayes (EB) baseline works, why it differs from the KSI risk mo
 |---|---|---|
 | **Question** | Which sites will have KSI crashes next? | How many crashes would a camera site have had *without* the camera? |
 | **Used for** | Ranking candidate sites by risk | Measuring the camera effect (C) |
-| **Fit on** | All sites | Comparison sites only: no camera, and not near one (#27) |
+| **Fit on** | All sites | Comparison site-years only: no camera, and no speed camera running nearby yet (#27, below) |
 | **Crash history** | Main input (3-year lagged counts) | Not a model input. It enters in the EB step instead (below) |
 | **Judged by** | Holdout top-k capture and calibration | Whether it gives a fair counterfactual for camera sites |
 
@@ -29,6 +29,32 @@ A site with a long or busy record (large μ·n) leans on its own count. A quiet 
 
 **Step 3: the camera effect.** For each camera site, compare after-period crashes with the EB expected count. The ratio observed ÷ expected is the crash modification factor (CMF): below 1 means fewer crashes than expected. The variance of each EB estimate comes from α, which is what gives effect estimates their intervals.
 
+## Who is compared with whom
+
+About 1,500 speed cameras switched on in 2019–21, so few sites stay far from a camera for the whole period. The comparison group is therefore **staggered** (`preprocessing.comparison.exposure_status`). Each non-camera site-year is:
+- **`unexposed`** until a speed camera within the buffer switches on.
+- **`exposed`** from that camera's activation year on, for good. Starting in the activation year covers the anticipation seen in #64 (tickets at nearby cameras start falling 6–8 weeks before a new camera's first ticket).
+
+At ¼ mi, unexposed sites fall from about 128k in 2017 to 37k in 2025.
+
+**Buffer: ¼ mi, provisional.** It matches the #63 neighbor radius, which gives no written reason for it. The interim evidence is #64's ticket rings: about −5% out to 1,000 ft, −1.8% (n.s.) at 1,000–1,320 ft and about 0 beyond ¼ mi. That is tickets, not crashes, so #28's crash rings set the final value. Sensitivity runs at 500 ft and ½ mi; the ½ mi pool falls to about 6k sites after 2020, so it is weak for later cohorts.
+
+**Two estimands, by neighbor status at activation (#63):**
+
+| Treated cameras | Compared with | Estimate | Sites (2018–24) | After-period KSI |
+|---|---|---|---|---|
+| `isolated`, `cluster` | unexposed site-years | **First-camera effect** | 773 | 209 |
+| `neighbor_already_active` | exposed site-years | **Marginal effect** of adding a camera where one already runs | 1,289 | 294 |
+
+Siting uses the marginal effect for candidates already within ¼ mi of a camera (most of them) and the first-camera effect for the rest.
+
+**Treated sites** (`preprocessing.comparison.treated_sites`):
+- Speed-camera sites; left-censored cameras are dropped.
+- A site with several cameras takes its earliest activation.
+- Cohorts 2018–24: 2017 has no before-year and 2025 no after-year.
+- The activation year counts as neither before nor after.
+- The after-period ends when the camera stops ticketing, so a camera that moved stops counting at its old site.
+
 ## Why crash history isn't in the SPF
 
 Crash history does enter the EB method, but only in step 2, through x. Putting it in the SPF as well would break the method in three ways:
@@ -41,11 +67,25 @@ A consequence: exposure has to come from site features. In the risk model, crash
 
 ## From camera effects to siting
 
-**1. Estimate effects by site type, not by site.** A single site's ratio is very noisy, since most sites see only a few KSI crashes a year. Pool the ratios within 3–4 site types chosen in advance, giving a CMF and interval for each type. Candidate types include intersection vs. mid-block, arterial vs. local, and high vs. low foot traffic.
-- **Pooled EB by type:** standard, transparent, few ways to overfit.
-- **Weighted meta-regression:** the log ratio on site features, weighted by precision and shrunk toward the citywide effect. Richer, but more room to overfit.
+**1. Estimate effects by site type, not by site.** A single site's ratio is very noisy, since most sites see only a few KSI crashes a year. Pool the ratios within site types chosen in advance, giving a CMF and interval for each type. We use **pooled EB by type**: standard, transparent, with few ways to overfit.
 
-Fix the types before looking at results. If the split is chosen after seeing effects, the "best" sites partly reflect which split happened to look good.
+**Site types, fixed Nov 30, 2026 before any effect was estimated** (sizing in `experiments/eb_group_sizing.ipynb`, #72):
+
+| Type | Effect used | Camera sites (first / marginal) | After-period KSI (first / marginal) |
+|---|---|---|---|
+| Intersection, high foot traffic | Its own type effect | 281 / 504 | 154 / 223 |
+| Intersection, low foot traffic | Its own type effect | 331 / 500 | 53 / 67 |
+| Mid-block | **Pooled effect** (all camera sites) | 157 / 283 | 2 / 4 |
+
+- **Foot-traffic cut:** the median among camera sites, 519 people over three weekday peak hours (NYC Walks). An even split of camera sites makes the comparison between types as precise as possible, and the cut uses no crash outcomes. The same `ped_volume` defines the type in the risk model, the SPF and siting.
+- **Why foot traffic over road width:** both gave usable intersection cells (best case about ±14–31%). Foot traffic links most directly to pedestrian KSI and to how DOT already sites cameras.
+
+**Why mid-block sites take the pooled effect.** NYPD records about half of crashes (58% of KSI) as "on X at Y" and places them at the intersection, wherever along the block they happened. Only address-recorded crashes carry a real mid-block location. Mid-block sites therefore record few crashes (0.28 a year vs. 2.0 at intersections, camera or not), and a mid-block camera's KSI crashes mostly land at the intersections at either end of its block.
+- Those end intersections are within ¼ mi of the camera, so they are already excluded from the comparison pool.
+- The cost is on the risk side: mid-block risk is undercounted too, so the ranking will rarely pick mid-block sites. A top-ranked intersection should be read as "this intersection and its approach blocks".
+- #74 checks this with block units (a block plus its two end intersections) before a ranking goes to DOT.
+
+**NYPD recording change, Q3 2024.** "Street only" records fell from about 21% to 10% of crashes, and "on X at Y" rose from about 49% to 60% (KSI: 71% in 2025). The mid-block share of crashes barely moved (25% to 27%), but check that the 2024–25 cohorts and after-years don't stand apart.
 
 **2. Benefit = risk × (1 − CMF).** For each candidate site without a camera:
 
@@ -72,7 +112,8 @@ The **stress test** shrinks the differences between type CMFs step by step towar
 - **Eligibility comes last.** Sites aren't filtered by school zone. The output is a ranked list that DOT screens for zone eligibility and the 750-zone cap.
 
 ## Still open
-- The 3–4 site types for the effect step.
+- The final buffer radius (#28).
+- Block-level check of mid-block effect and risk (#74).
 - Which layer holds the benefit calculation and the placement comparison (D, E).
 - Injury-crash and pedestrian-injury robustness checks: `NegativeBinomialModel` doesn't yet converge on those outcomes with the full road feature set.
 

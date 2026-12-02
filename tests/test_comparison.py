@@ -113,3 +113,35 @@ def test_missing_activation_date_fails_closed():
     with pytest.raises(ValueError, match="activation_date"):
         comparison_sites(sites, cams.assign(activation_date=pd.NaT),
                          SiteConfig(), buffer_ft=1000)
+
+
+def test_treated_sites_windows_and_multi_camera_sites():
+    from preprocessing.comparison import treated_sites
+    from preprocessing.config import PanelConfig
+
+    sites = pd.DataFrame({"site_id": [1, 2, 3, 4], "x": [0., 5000., 10000., 15000.],
+                          "y": [0.] * 4})
+    d = pd.to_datetime
+    cams = pd.DataFrame({
+        "camera_id": [0, 1, 2, 3, 4, 5],
+        # Two cameras at site 1; one each at 2 and 3; site 4 censored; one off-site.
+        "x": [0., 50., 5000., 10000., 15000., 30000.], "y": [0.] * 6,
+        "activation_date": d(["2020-03-01", "2019-06-01", "2017-05-01", "2024-02-01",
+                              "2016-08-01", "2020-01-01"]),
+        "last_ticket_date": d(["2026-08-01", "2023-01-01", "2026-08-01", "2024-09-01",
+                               "2026-08-01", "2026-08-01"]),
+        "left_censored": [False, False, False, False, True, False],
+        "neighbor_status": ["isolated", "neighbor_already_active", "isolated",
+                            "cluster", None, "isolated"],
+    })
+    out = treated_sites(cams, sites, PanelConfig()).set_index("site_id")
+    assert out.index.tolist() == [1, 2, 3, 4]  # camera 5 has no site
+    # Site 1 takes the earliest camera (2019) and its status, and the latest last ticket.
+    assert out.loc[1, "cohort"] == 2019 and out.loc[1, "n_cameras"] == 2
+    assert out.loc[1, "neighbor_status"] == "neighbor_already_active"
+    assert (out.loc[1, "before_years"], out.loc[1, "after_years"]) == (2, 6)
+    # 2017 cohort has no before-year; 2024 camera that stopped in 2024 has no after-year.
+    assert out.loc[2, "before_years"] == 0 and not out.loc[2, "in_cohort"]
+    assert out.loc[3, "after_years"] == 0 and not out.loc[3, "in_cohort"]
+    assert out.loc[4, "left_censored"] and not out.loc[4, "in_cohort"]
+    assert out.in_cohort.tolist() == [True, False, False, False]

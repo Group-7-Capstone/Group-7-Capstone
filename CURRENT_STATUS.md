@@ -14,9 +14,9 @@ DOT agreed (Nov 2026) that we focus on **speed cameras**. About 3,000 speed came
 | KSI risk model | `NegativeBinomialModel` with top-k and calibration validation (midterm notebook) | Done. Still to do: exclude or flag sites that already have a camera, so risk means "without a camera" |
 | Speed-camera activation dates | `camera_activation_dates.csv` | Needs a speed-specific rule (see below) |
 | Speed-camera locations | `camera_locations.py`, `camera_directions.py` | Needs a location check (see below) |
-| Comparison group | Staggered: a non-camera site-year is `unexposed` until a speed camera within ¼ mi (provisional, see below) activates, then `exposed` for good (`preprocessing/comparison.py`, #27). Isolated/cluster cameras are compared with unexposed site-years (first-camera effect); neighbor-already-active cameras (#63) with exposed ones (marginal effect). Unexposed sites at ¼ mi: 128k in 2017, 37k in 2025 | In review. Next: sizing notebook for site types |
+| Comparison group | Staggered: a non-camera site-year is `unexposed` until a speed camera within ¼ mi (provisional, see below) activates, then `exposed` for good (`preprocessing/comparison.py`, #27). Isolated/cluster cameras are compared with unexposed site-years (first-camera effect); neighbor-already-active cameras (#63) with exposed ones (marginal effect). Unexposed sites at ¼ mi: 128k in 2017, 37k in 2025 | Done (#27). Treated sites: `treated_sites` (#72) |
 | Baseline | Model fit on comparison sites using site features only (no crash history), then Empirical Bayes expected crashes for camera sites with yearly adjustment factors | To do |
-| Camera effect | EB before–after at camera sites, grouped by 3–4 site types chosen in advance. Checks: staggered rollout; enforced vs. unenforced hours; the August 2022 switch to 24/7 | To do |
+| Camera effect | EB before–after at camera sites. Site types fixed Nov 30: intersection × high/low foot traffic, with mid-block sites taking the pooled effect because NYPD places most crashes at intersections (`model/EB_AND_SITING.md`; block-level check #74). Checks: the Q3 2024 NYPD location-recording change; staggered rollout; enforced vs. unenforced hours; the August 2022 switch to 24/7 | To do |
 | Placement comparison | Benefit = risk × effect. Compare uniform, most-dangerous-first, status quo and risk × effect, with a stress test that shrinks the differences in effect between site types | To do |
 | Equity report | Who gets cameras under each rule, using Census data (#34) for evaluation only, not as model features | To do |
 
@@ -34,7 +34,8 @@ DOT agreed (Nov 2026) that we focus on **speed cameras**. About 3,000 speed came
 
 ## Open decisions
 - Which layer holds the benefit calculation and the placement comparison?
-- Which 3–4 site types the effect may vary by. Fix these before looking at results.
+## Data issues
+- **Crash cache column swap:** in our `crashes` table, `cross_street_name` holds house-number addresses and `off_street_name` holds cross streets. No code reads them yet; check `data/download.py` before anyone does.
 
 ## External data
 - **Pending, don't build against yet:** DOT crash narratives (MV-104), which may be released later for QA/QC.

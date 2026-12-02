@@ -222,22 +222,28 @@ def assign_cameras(
         cameras.rename(columns={"Latitude": "latitude", "Longitude": "longitude"}),
         site_config,
     )
-    dist, idx = cKDTree(sites[["x", "y"]].to_numpy()).query(
-        cams[["x", "y"]].to_numpy(), distance_upper_bound=config.camera_radius_ft
-    )
-    matched = np.isfinite(dist)
-    site_id = pd.Series(pd.NA, index=cams.index, dtype="Int64")
-    site_id[matched] = sites["site_id"].to_numpy()[idx[matched]]
-    log.info(
-        "assign_cameras: %d of %d cameras matched to a site within %.0f ft",
-        matched.sum(),
-        len(cams),
-        config.camera_radius_ft,
-    )
     return cams.assign(
-        site_id=site_id,
+        site_id=nearest_site(cams, sites, config),
         activation_date=pd.to_datetime(cams["inferred_activation_date"]),
     )
+
+
+def nearest_site(points: pd.DataFrame, sites: pd.DataFrame, config: PanelConfig) -> pd.Series:
+    """`site_id` of the nearest site centroid within `camera_radius_ft` of each
+    projected point (`x`, `y`), NA if none."""
+    dist, idx = cKDTree(sites[["x", "y"]].to_numpy()).query(
+        points[["x", "y"]].to_numpy(), distance_upper_bound=config.camera_radius_ft
+    )
+    matched = np.isfinite(dist)
+    site_id = pd.Series(pd.NA, index=points.index, dtype="Int64")
+    site_id[matched] = sites["site_id"].to_numpy()[idx[matched]]
+    log.info(
+        "nearest_site: %d of %d cameras matched to a site within %.0f ft",
+        matched.sum(),
+        len(points),
+        config.camera_radius_ft,
+    )
+    return site_id
 
 
 def add_camera_flags(panel: pd.DataFrame, cameras: pd.DataFrame) -> pd.DataFrame:
