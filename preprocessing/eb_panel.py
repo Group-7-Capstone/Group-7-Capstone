@@ -74,6 +74,7 @@ def load_eb_panel(
     site_config: SiteConfig | None = None,
     config: PanelConfig | None = None,
     buffer_ft: float | None = None,
+    activations: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return (site_years, treated).
 
@@ -82,6 +83,8 @@ def load_eb_panel(
     `early_release_by_year + release_by_year`)
     and `comparison_status` at `buffer_ft` (default `config.comparison_buffer_ft`).
     `treated`: one row per speed-camera site from `treated_sites`.
+    `activations` defaults to `camera_activation_dates` (raw geocodes); pass
+    `camera_locations.lion_located_activations(...)` for LION-placed cameras.
     """
     site_config = site_config or SiteConfig()
     config = config or PanelConfig()
@@ -104,11 +107,14 @@ def load_eb_panel(
     )
     rows = add_spf_features(add_site_features(rows, sites), sites)
     rows = add_site_type(rows, config)
+    rows = rows.merge(sites[["site_id", "x", "y"]], on="site_id", how="left")
 
+    if activations is None:
+        activations = read_camera_data("camera_activation_dates")
     cameras = assign_cameras(
-        read_camera_data("camera_activation_dates"), sites, site_config, config
+        activations, sites, site_config, config
     )
-    treated = treated_sites(load_camera_neighbors()[0], sites, config)
+    treated = treated_sites(load_camera_neighbors(activations=activations)[0], sites, config)
     flags = comparison_sites(
         sites, cameras[cameras["camera_type"] == "Speed"], site_config, buffer_ft=buffer_ft
     )

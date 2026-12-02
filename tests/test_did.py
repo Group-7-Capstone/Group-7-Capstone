@@ -86,3 +86,16 @@ def test_stacked_cohorts_roles_windows_and_exclusions():
     assert roles == {1: "treated", 4: "comparison", 6: "comparison"}
     # before 2017-2018 (2019 anticipation, 2020 activation dropped); after 2021-2022
     assert sorted(out.event_time.unique()) == [-3, -2, 1, 2]
+
+
+def test_bootstrap_not_estimable_without_comparison_before_crashes():
+    s = _stacked()
+    s.loc[s.role == "comparison", "injury"] = 0
+    out = bootstrap_theta(site_sums(s, "injury", {-2}, {1}), reps=20, seed=1)
+    assert np.isnan(out.theta) and np.isnan(out.ci_low) and out.reps_used == 0
+
+
+def test_ratio_of_ratios_without_any_comparison_rows():
+    s = _stacked()
+    out = ratio_of_ratios(site_sums(s, "injury", {-2}, {1}, include=s.role == "treated"))
+    assert np.isnan(out.theta) and out.cohorts == 0

@@ -150,3 +150,21 @@ def locate_cameras(
         (out["geocode_shift_ft"] > 500).sum(),
     )
     return out
+
+
+def lion_located_activations(
+    activations: pd.DataFrame,
+    node_names: pd.DataFrame,
+    nodes: pd.DataFrame,
+    config: CameraDirectionConfig,
+    site_config: SiteConfig,
+) -> pd.DataFrame:
+    """`activations` with `Latitude`/`Longitude` replaced by the LION placement from
+    `locate_cameras`, one row per activation row (unverified texts keep their
+    original geocode). For the location sensitivity check (#90)."""
+    located = locate_cameras(activations, node_names, nodes, config, site_config)
+    out = activations.copy()
+    out["Latitude"] = located["latitude"].to_numpy()
+    out["Longitude"] = located["longitude"].to_numpy()
+    out["geocode_method"] = located["geocode_method"].to_numpy()
+    return out
