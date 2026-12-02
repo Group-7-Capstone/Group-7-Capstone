@@ -46,3 +46,35 @@ def test_site_period_sums_requires_both_periods():
     sites = pd.DataFrame({"site_id": [1], "cohort": [2018], "after_years": [1]})
     with pytest.raises(ValueError, match="no before"):
         site_period_sums(rows, sites, pd.Series([0.1, 0.1]))
+
+
+def test_cmf_hand_computed():
+    from model.empirical_bayes import cmf
+
+    out = cmf(80, 100.0, 25.0)  # Var(pi)/pi^2 = 0.0025
+    assert out.plain_ratio == pytest.approx(0.8)
+    assert out.theta == pytest.approx(0.8 / 1.0025)
+    sd = np.sqrt(out.theta**2 * (1 / 80 + 0.0025) / 1.0025**2)
+    assert out.sd == pytest.approx(sd)
+    assert out.ci_low == pytest.approx(out.theta - 1.96 * sd)
+    with pytest.raises(ValueError):
+        cmf(0, 100.0, 1.0)
+
+
+def test_cmf_ratio_of_equal_effects_is_one():
+    from model.empirical_bayes import cmf, cmf_ratio
+
+    a = cmf(50, 100.0, 10.0)
+    r = cmf_ratio(a, a)
+    assert r.ratio == pytest.approx(1.0)
+    assert r.ci_low < 1 < r.ci_high
+
+
+def test_after_period_counts_uses_after_window():
+    from model.empirical_bayes import after_period_counts
+
+    rows = pd.DataFrame({"site_id": [1] * 6 + [2], "year": [*range(2017, 2023), 2020],
+                         "ksi": [1, 2, 9, 4, 1, 5, 0]})
+    sites = pd.DataFrame({"site_id": [1, 2], "cohort": [2019, 2019], "after_years": [2, 1]})
+    out = after_period_counts(rows, sites)
+    assert out.tolist() == [5, 0]  # site 1: 2020-21 = 4 + 1; site 2: 2020 = 0

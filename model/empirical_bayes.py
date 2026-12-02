@@ -76,3 +76,56 @@ def site_period_sums(
     if len(missing):
         raise ValueError(f"{len(missing)} sites have no before- or after-period years.")
     return out.reindex(sites["site_id"])
+
+
+def after_period_counts(
+    rows: pd.DataFrame, sites: pd.DataFrame, y_col: str = "ksi"
+) -> pd.Series:
+    """Observed `y_col` per site over the after-period (cohort + 1 to cohort +
+    after_years), for the camera-effect step. Same windows as `site_period_sums`."""
+    d = rows.merge(
+        sites[["site_id", "cohort", "after_years"]], on="site_id", validate="many_to_one"
+    )
+    after = (d["year"] > d["cohort"]) & (d["year"] <= d["cohort"] + d["after_years"])
+    return d[after].groupby("site_id")[y_col].sum().reindex(sites["site_id"], fill_value=0)
+
+
+def cmf(observed: float, expected: float, var_expected: float) -> pd.Series:
+    """Hauer's (1997) crash modification factor for a group of sites.
+
+    `observed` (lambda) and `expected` (pi) are after-period totals over the group,
+    `var_expected` the summed EB variance. theta = (lambda / pi) / (1 + Var(pi) / pi**2)
+    corrects the small bias of the plain ratio. Var(theta) = theta**2 *
+    (1 / lambda + Var(pi) / pi**2) / (1 + Var(pi) / pi**2)**2, treating lambda as
+    Poisson. Returns `theta`, `sd`, a 95% interval and the plain ratio.
+    """
+    if observed <= 0 or expected <= 0:
+        raise ValueError("Observed and expected totals must be positive.")
+    rel = var_expected / expected**2
+    theta = (observed / expected) / (1 + rel)
+    sd = np.sqrt(theta**2 * (1 / observed + rel) / (1 + rel) ** 2)
+    return pd.Series(
+        {
+            "observed": observed,
+            "expected": expected,
+            "theta": theta,
+            "sd": sd,
+            "ci_low": theta - 1.96 * sd,
+            "ci_high": theta + 1.96 * sd,
+            "plain_ratio": observed / expected,
+        }
+    )
+
+
+def cmf_ratio(a: pd.Series, b: pd.Series) -> pd.Series:
+    """theta_a / theta_b for two independent `cmf` results, with a 95% interval on
+    the log scale (var(log theta) ~ (sd / theta)**2). Above 1: a's effect is weaker."""
+    ratio = a["theta"] / b["theta"]
+    se = np.sqrt((a["sd"] / a["theta"]) ** 2 + (b["sd"] / b["theta"]) ** 2)
+    return pd.Series(
+        {
+            "ratio": ratio,
+            "ci_low": ratio * np.exp(-1.96 * se),
+            "ci_high": ratio * np.exp(1.96 * se),
+        }
+    )
