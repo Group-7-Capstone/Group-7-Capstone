@@ -1,6 +1,6 @@
 # data/
 
-Raw data only: download it, cache it locally, read it back. No transformations (see `AGENTS.md`).
+Raw data only: download it, cache it locally, read it back. No transformations (see `AGENTS.md`). **Changes in the open data that shaped our decisions: [`DATA_CHANGES.md`](DATA_CHANGES.md).**
 
 | File | Purpose |
 |---|---|
