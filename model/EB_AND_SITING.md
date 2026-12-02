@@ -60,7 +60,10 @@ A site with a long or busy record (large μ·n) leans on its own count. A quiet 
   - The cause is **composition bias** in the year factors. The unexposed pool loses its riskier sites as cameras arrive, so its trend shows a decline that no fixed site had.
   - With the never-exposed pool's fixed-composition trend, θ = 1.04 (0.98–1.10).
 - **Reading:** no detectable injury reduction at first speed cameras so far. Not used for siting.
-- **Next:** a staggered comparison with not-yet-treated camera sites (#87, draft plan).
+- **Staggered comparison with not-yet-treated camera sites (#87, `model/did.py`, `experiments/did_first_camera.ipynb`).** Injury θ = 0.89 (0.78–1.02), but the pre-set placebo gate **fails**: θ = 0.78 (0.67–0.93).
+  - Injury crashes spiked about three years before activation (1.26× in g − 3) and held level after it (0.94–0.98× against g − 2).
+  - KSI: θ = 0.67 (0.43–0.98), about ±47%, which misses the ±25% siting bar.
+- **Conclusion across #79, #80 and #87:** the effect of a first speed camera can't be identified with public data. DOT places cameras after crash spikes that fade on their own, so **raw before–after numbers at camera sites overstate camera effects**. No estimated θ is used for siting. Last robustness checks: #90.
 
 ## Who is compared with whom
 
