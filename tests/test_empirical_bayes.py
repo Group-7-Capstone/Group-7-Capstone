@@ -78,3 +78,43 @@ def test_after_period_counts_uses_after_window():
     sites = pd.DataFrame({"site_id": [1, 2], "cohort": [2019, 2019], "after_years": [2, 1]})
     out = after_period_counts(rows, sites)
     assert out.tolist() == [5, 0]  # site 1: 2020-21 = 4 + 1; site 2: 2020 = 0
+
+
+class _FakeSPF:
+    """A fitted-SPF stand-in: constant mu per row, fixed alpha."""
+
+    def __init__(self, mu, alpha):
+        self.mu, self.result_ = mu, type("R", (), {"params": {"alpha": alpha}})()
+
+    def predict(self, X):
+        return pd.Series(self.mu, index=X.index)
+
+
+def test_eb_by_site_uses_each_facility_spf_and_scale():
+    from model.empirical_bayes import eb_by_site
+
+    rows = pd.DataFrame({"site_id": [1] * 4 + [2] * 4, "year": [2017, 2018, 2019, 2020] * 2,
+                         "facility": ["intersection"] * 4 + ["mid-block"] * 4,
+                         "ksi": [1, 1, 0, 0, 0, 0, 0, 1]})
+    sites = pd.DataFrame({"site_id": [1, 2], "cohort": [2019, 2019], "after_years": [1, 1],
+                          "facility": ["intersection", "mid-block"]})
+    spfs = {"intersection": _FakeSPF(0.5, 1.0), "mid-block": _FakeSPF(0.1, 2.0)}
+    out = eb_by_site(rows, sites, spfs)
+    # Site 1: M = 1.0, w = 1/(1+1) = 0.5, EB = 0.5*1 + 0.5*2 = 1.5, r = 0.5.
+    assert out.loc[1, "eb_before"] == pytest.approx(1.5)
+    assert out.loc[1, "expected_after"] == pytest.approx(0.75)
+    # Site 2 uses the mid-block SPF: M = 0.2, w = 1/(1+0.4).
+    assert out.loc[2, "weight"] == pytest.approx(1 / 1.4)
+    halved = eb_by_site(rows, sites, spfs, scale=pd.Series({1: 2.0}))
+    assert halved.loc[1, "before_mu"] == pytest.approx(0.5)
+    assert halved.loc[2, "before_mu"] == pytest.approx(0.2)
+
+
+def test_cmf_by_group_matches_cmf():
+    from model.empirical_bayes import cmf, cmf_by_group
+
+    frame = pd.DataFrame({"after_obs": [3, 5], "expected_after": [4.0, 6.0],
+                          "var_after": [1.0, 2.0], "g": ["a", "b"]})
+    out = cmf_by_group(frame, {"a": frame.g == "a", "all": frame.g.notna()})
+    assert out.loc["all", "theta"] == pytest.approx(cmf(8, 10.0, 3.0).theta)
+    assert out.loc["a", "observed"] == 3

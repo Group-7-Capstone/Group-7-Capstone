@@ -129,3 +129,49 @@ def cmf_ratio(a: pd.Series, b: pd.Series) -> pd.Series:
             "ci_high": ratio * np.exp(1.96 * se),
         }
     )
+
+
+def eb_by_site(
+    rows: pd.DataFrame,
+    sites: pd.DataFrame,
+    spfs: dict,
+    y_col: str = "ksi",
+    scale: pd.Series | None = None,
+) -> pd.DataFrame:
+    """EB per site from per-facility SPFs (`site_period_sums` + `eb_expected`).
+
+    `rows`: site-years with `site_id`, `year`, `facility`, `y_col` and the SPFs'
+    features. `sites`: `site_id`, `cohort`, `after_years`, `facility`. `spfs`: fitted
+    models by facility, each with `predict` and `result_.params["alpha"]`. `scale`
+    optionally divides μ by a per-site factor (calibration sensitivities).
+    """
+    cam = rows[rows["site_id"].isin(sites["site_id"])]
+    mu = pd.Series(np.nan, index=cam.index)
+    for facility, model in spfs.items():
+        idx = cam["facility"] == facility
+        if idx.any():
+            mu[idx] = model.predict(cam[idx])
+    if scale is not None:
+        mu = mu / cam["site_id"].map(scale).fillna(1.0)
+    sums = site_period_sums(cam, sites, mu, y_col)
+    alpha = (
+        sites.set_index("site_id")["facility"]
+        .map({f: m.result_.params["alpha"] for f, m in spfs.items()})
+        .reindex(sums.index)
+    )
+    return sums.join(eb_expected(sums.before_mu, sums.before_obs, sums.after_mu, alpha))
+
+
+def cmf_by_group(frame: pd.DataFrame, groups: dict) -> pd.DataFrame:
+    """`cmf` for each named group: `groups` maps a name to a boolean mask over
+    `frame`, which needs `after_obs`, `expected_after` and `var_after`."""
+    return pd.DataFrame(
+        {
+            name: cmf(
+                frame["after_obs"][mask].sum(),
+                frame["expected_after"][mask].sum(),
+                frame["var_after"][mask].sum(),
+            )
+            for name, mask in groups.items()
+        }
+    ).T

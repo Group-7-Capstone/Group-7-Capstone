@@ -50,6 +50,18 @@ A site with a long or busy record (large μ·n) leans on its own count. A quiet 
 
 **Step 3: the camera effect.** For each camera site, compare after-period crashes with the EB expected count. The ratio observed ÷ expected is the crash modification factor (CMF): below 1 means fewer crashes than expected. The variance of each EB estimate comes from α, which is what gives effect estimates their intervals.
 
+**Results so far: EB can't identify the effect here.** Both analyses were run against plans fixed in advance.
+- **KSI (#79):**
+  - Result: θ = 1.42 (1.18–1.66), but a placebo year *before* activation shows the same 1.39× excess.
+  - Most likely cause: the 2019 coding change.
+- **Injury crashes (#80):**
+  - Result: θ = 1.17 (1.10–1.24).
+  - The pre-set check of EB on comparison sites **fails**: EB under-predicts later injury crashes by about 10% even where there's no camera.
+  - The cause is **composition bias** in the year factors. The unexposed pool loses its riskier sites as cameras arrive, so its trend shows a decline that no fixed site had.
+  - With the never-exposed pool's fixed-composition trend, θ = 1.04 (0.98–1.10).
+- **Reading:** no detectable injury reduction at first speed cameras so far. Not used for siting.
+- **Next:** a staggered comparison with not-yet-treated camera sites (#87, draft plan).
+
 ## Who is compared with whom
 
 About 1,500 speed cameras switched on in 2019–21, so few sites stay far from a camera for the whole period. The comparison group is therefore **staggered** (`preprocessing.comparison.exposure_status`). Each non-camera site-year is:
