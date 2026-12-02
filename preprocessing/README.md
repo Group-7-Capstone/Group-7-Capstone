@@ -1,6 +1,6 @@
 # preprocessing/
 
-Every transformation from raw data to model-ready tables (rules in `AGENTS.md`). Analytic choices live in `config.py`.
+Every transformation from raw data to model-ready tables (rules in `AGENTS.md`). Analytic choices live in `config.py`. **Camera locations and activation dates: exact logic in [`CAMERAS.md`](CAMERAS.md).**
 
 | File | Purpose |
 |---|---|
