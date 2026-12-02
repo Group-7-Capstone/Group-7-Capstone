@@ -21,3 +21,14 @@ def test_add_spf_features_centers_on_sites_not_rows():
     out = add_spf_features(rows, sites)
     assert np.allclose(out.log_ped_volume_sq, [1.0, 1.0, 1.0, 1.0])
     assert out.facility.tolist() == ["intersection"] * 3 + ["mid-block"]
+
+
+def test_add_site_type_splits_intersections_at_the_cut():
+    from preprocessing.config import PanelConfig
+    from preprocessing.eb_panel import add_site_type
+
+    rows = pd.DataFrame({"midblock": [0, 0, 1],
+                         "log_ped_volume": np.log1p([519.0, 518.0, 5000.0])})
+    out = add_site_type(rows, PanelConfig())
+    assert out.site_type.tolist() == ["Intersection, high foot traffic",
+                                      "Intersection, low foot traffic", "Mid-block"]

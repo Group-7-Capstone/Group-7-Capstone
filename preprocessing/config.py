@@ -112,6 +112,10 @@ class PanelConfig:
     # That is tickets, not crashes; #28's crash rings set the final value.
     # Sensitivity at 500 ft and 1/2 mi.
     comparison_buffer_ft: float = 1320.0
+    # Site types for the camera effect (fixed Nov 30, 2026; model/EB_AND_SITING.md):
+    # intersections split at this NYC Walks weekday peak volume, the median among
+    # 2018-24 camera sites (#72), so the two types hold equal numbers of cameras.
+    foot_traffic_cut: float = 519.0
 
 
 @dataclass(frozen=True)

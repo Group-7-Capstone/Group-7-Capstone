@@ -38,6 +38,16 @@ EB expected = w · μ · n + (1 − w) · x
 
 A site with a long or busy record (large μ·n) leans on its own count. A quiet site leans on μ. The estimate is then carried into the after-period with yearly adjustment factors (comparison-site trends), so citywide changes such as falling crash recording don't count as camera effects.
 
+**As built for first-camera sites (#77, `model.empirical_bayes`, `experiments/eb_expected.ipynb`):**
+- **Sites:** 773 (281 high-foot-traffic intersections, 332 low, 160 mid-block).
+- **Regression to the mean:** before activation they recorded 181 KSI where a typical site would record 104. EB puts the without-camera level at 121, a third below the before-record.
+- **Weight on μ:** about 0.86 on average, because camera sites' μ is small (about 0.04–0.08 KSI a year) and before-periods are short (3.3 years). So EB leans mostly on the SPF.
+- **Expected after-period KSI without cameras:** 146.9 ± 7.8.
+- **Calibration checks on held-out comparison intersections:**
+  - Scaling down the SPF's top 1% changes expected counts by −2.0%.
+  - Recalibrating by fifths of the camera-site μ range changes them by +1.3%: errors of 1.32× and 0.77× in two fifths largely cancel.
+  - Both are smaller than the expected counts' uncertainty, so the SPF is used as fitted, and the effect step reports both.
+
 **Step 3: the camera effect.** For each camera site, compare after-period crashes with the EB expected count. The ratio observed ÷ expected is the crash modification factor (CMF): below 1 means fewer crashes than expected. The variance of each EB estimate comes from α, which is what gives effect estimates their intervals.
 
 ## Who is compared with whom
