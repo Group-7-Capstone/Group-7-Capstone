@@ -9,7 +9,7 @@ traffic, i.e. the approach the camera enforces. It is a street-grid direction
 bearing, and not necessarily the way the lens points.
 
 Locations are keyed by the same `search_query` the activation notebook
-(eric/camera_activation_inference.ipynb) geocoded, so they join to
+(archive/eric/camera_activation_inference.ipynb) geocoded, so they join to
 `data/camera_data/camera_activation_dates.csv` on (search_query, violation_code)
 for coordinates. The grid direction is then turned into a compass bearing: the
 direction of travel along the camera's own street in LION, at the camera.
@@ -105,7 +105,7 @@ def parse_direction(
 def camera_search_query(
     street_name: pd.Series, intersecting_street: pd.Series
 ) -> pd.Series:
-    """The geocoding key built in eric/camera_activation_inference.ipynb, reproduced exactly.
+    """The geocoding key built in archive/eric/camera_activation_inference.ipynb, reproduced exactly.
 
     Directions and anything in parentheses are removed and "@" becomes "AND".
     """

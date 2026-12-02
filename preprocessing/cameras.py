@@ -2,7 +2,7 @@
 
 There is no public install date, so a camera's activation is the first week of
 sustained ticketing: `min_consecutive_weeks` weeks in a row with at least
-`min_weekly_tickets` tickets. This replaces eric/camera_activation_inference.ipynb
+`min_weekly_tickets` tickets. This replaces archive/eric/camera_activation_inference.ipynb
 and adds DOT's speed-camera schedule (`speed_camera_schedule.csv`):
 
 - Speed cameras are only judged on weeks they were allowed to ticket. Before July
@@ -193,7 +193,9 @@ def infer_activations(
     A camera with no sustained run falls back to its first ticket week.
     """
     speed = enforced[enforced["enforced"]].set_index("week")
-    scaled = config.min_weekly_tickets * speed["permitted_hours"] / config.reference_hours
+    scaled = (
+        config.min_weekly_tickets * speed["permitted_hours"] / config.reference_hours
+    )
     first_week = weekly.groupby("violation_code")["week"].min()
     rows = []
     for (code, query), g in weekly.groupby(["violation_code", "search_query"]):
@@ -320,11 +322,11 @@ OUTPUT_COLUMNS = [
 ]
 
 
-def load_camera_activations(
+def load_weekly_tickets(
     config: CameraActivationConfig | None = None,
-) -> pd.DataFrame:
-    """Read every ticket table and return one row per camera location with its
-    activation dates, method and confidence (the `camera_activation_dates` columns).
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Read every ticket table and return weekly tickets per (violation_code,
+    search_query, week) and the speed-camera schedule weeks (`speed_enforced_weeks`).
 
     Ticket tables are read one at a time, so only one fiscal year is in memory.
     """
@@ -342,7 +344,17 @@ def load_camera_activations(
         .groupby(["violation_code", "search_query", "week"], as_index=False)["tickets"]
         .sum()
     )
-    enforced = speed_enforced_weeks(weekly, schedule, config)
+    return weekly, speed_enforced_weeks(weekly, schedule, config)
+
+
+def load_camera_activations(
+    config: CameraActivationConfig | None = None,
+) -> pd.DataFrame:
+    """Read every ticket table and return one row per camera location with its
+    activation dates, method and confidence (the `camera_activation_dates` columns)."""
+    config = config or CameraActivationConfig()
+    schedule = read_camera_data("speed_camera_schedule")
+    weekly, enforced = load_weekly_tickets(config)
     activations = drop_ticket_fragments(
         infer_activations(weekly, enforced, config), config
     )
