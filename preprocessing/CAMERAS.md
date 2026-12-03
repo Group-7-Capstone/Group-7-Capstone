@@ -1,6 +1,6 @@
 # Camera locations and activation dates: exact logic
 
-There is no public list of camera locations or install dates, so both are inferred from ticket data. This file says exactly how, which fields are used, and how precise each result is. Steps marked **(open PR)** aren't on `main` yet.
+There is no public list of camera locations or install dates, so both are inferred from ticket data. This file says exactly how, which fields are used, and how precise each result is. How the cameras feed the analyses is in [`METHODS.md`](../METHODS.md).
 
 ## 1. Source data
 
@@ -25,9 +25,9 @@ Example: `ASTORIA BLVD S (E/B) @ 77TH ST` becomes `ASTORIA BLVD S AND 77TH ST, N
 Consequences:
 - **One location text can be several physical cameras,** for example both directions of an approach. `camera_directions.py` splits them into enforced approaches.
 - **One physical camera can appear under several texts** (typos, different street order). 785 rows of `camera_activation_dates.csv` share coordinates with another row.
-  - **(open PR #65):** `camera_neighbors.merge_camera_locations` treats texts whose geocodes are under 100 ft apart as **one camera**, with its earliest activation, its latest last ticket, and left-censored if any of its texts is.
+  - `camera_neighbors.merge_camera_locations` treats texts whose geocodes are under 100 ft apart as **one camera**, with its earliest activation, its latest last ticket, and left-censored if any of its texts is.
 
-## 3. Activation date (`preprocessing/cameras.py`, #23)
+## 3. Activation date (`preprocessing/cameras.py`)
 
 All thresholds are in `CameraActivationConfig`.
 
@@ -58,7 +58,7 @@ All thresholds are in `CameraActivationConfig`.
 
 **Precision.**
 - Dates are **weeks** (always a Monday). For a typical camera the first ticket falls in its activation week (median lag 0 weeks).
-- There may be a **warning or installation period** before the first ticket. #64 saw tickets at nearby cameras start falling 6–8 weeks before a new camera's first ticket. Ask DOT how long the warning period is.
+- There may be a **warning or installation period** before the first ticket. The ticket spillover study saw tickets at nearby cameras start falling 6–8 weeks before a new camera's first ticket. Ask DOT how long the warning period is.
 - `last_ticket_date` is the Monday of the last week with any ticket. It marks when a location stopped (or the end of the data, Aug 2026).
 
 **Output:** `data/camera_data/camera_activation_dates.csv`
@@ -70,8 +70,8 @@ All thresholds are in `CameraActivationConfig`.
 
 There are two versions of each camera's location.
 
-1. **Raw geocode** (`Latitude`, `Longitude`): ArcGIS's reading of the location text. **This is what the pipeline uses today.**
-   - The query has no borough, so some locations land in the wrong borough. Example: "1 AV E 7 ST – E 14 ST" lands in Brooklyn (#45).
+1. **Raw geocode** (`Latitude`, `Longitude`): ArcGIS's reading of the location text. **The main camera-effect analyses use this.**
+   - The query has no borough, so some locations land in the wrong borough. Example: "1 AV E 7 ST – E 14 ST" lands in Brooklyn.
    - Mid-block cameras ("STREET. CROSS1 - CROSS2") usually snap to an intersection.
 2. **LION-placed** (`camera_locations.locate_cameras`):
    - The camera's street is the longest LION street name that starts the text.
@@ -80,7 +80,7 @@ There are two versions of each camera's location.
    - Repeated street pairs in two boroughs take the node nearest the raw geocode ("medium").
    - Unmatched texts keep the raw geocode ("unverified": 325 of 3,593).
 
-   **Not yet used for sites.** In Fei's #27 run it changed the site for **1,144 of 3,593** records and moved 391 by more than 500 ft. This is the largest known location error in the pipeline. Switching to it is an open decision.
+   **Where it's used:** placement (current cameras), and a robustness check on the camera effect. It changes the site for **1,144 of 3,593** records and moves 391 by more than 500 ft, but neither result changes ([`VALIDITY.md`](../final-report/VALIDITY.md), tier 1).
 
 ## 5. From camera to site, and to analysis groups
 
@@ -88,14 +88,14 @@ There are two versions of each camera's location.
 |---|---|---|
 | Camera → site | Nearest site centroid within **150 ft** (`PanelConfig.camera_radius_ft`). 3,522 of 3,593 raw geocodes match. | `panel.assign_cameras`, `panel.nearest_site` |
 | Risk panel flags | `speed_active` / `rlc_active` in year *t* = activated **before Jan 1 of *t***. `camera_site` = the site has any camera, ever. | `panel.add_camera_flags` |
-| Comparison exposure | A non-camera site is `exposed` from the **calendar year** a speed camera within **¼ mi** (straight line, provisional) activates, for good; earlier years are `unexposed`. Left-censored cameras expose from the start. | `comparison.exposure_status` (#27) |
-| Neighbor status **(open PR #65)** | At activation, another speed camera within ¼ mi that activated ≥ 90 days earlier and was still ticketing means `neighbor_already_active`; within ±90 days means `cluster`; otherwise `isolated`. | `camera_neighbors.neighbor_status` |
-| Treated site **(open PR #73)** | The earliest activation among a site's merged cameras, and its neighbor status. Cohort = activation **year**. Before = 2017 to cohort − 1. The activation year is in neither period. After = cohort + 1 to the earlier of 2025 and the last-ticket year. Kept only if not left-censored and with ≥ 1 before and ≥ 1 after year. | `comparison.treated_sites` |
+| Comparison exposure (first design only) | A non-camera site is `exposed` from the **calendar year** a speed camera within **¼ mi** (straight line) activates, for good; earlier years are `unexposed`. Left-censored cameras expose from the start. | `comparison.exposure_status` |
+| Neighbor status | At activation, another speed camera within ¼ mi that activated ≥ 90 days earlier and was still ticketing means `neighbor_already_active`; within ±90 days means `cluster`; otherwise `isolated`. | `camera_neighbors.neighbor_status` |
+| Treated site | The earliest activation among a site's merged cameras, and its neighbor status. Cohort = activation **year**. Left-censored sites are dropped. The before and after windows are set by the analysis ([`METHODS.md`](../METHODS.md) section 5). | `comparison.treated_sites` |
 
 ## 6. Known limitations, in order of likely impact
 
-1. **Raw geocodes, not LION placement:** about a third of records would change site. This mostly **dilutes** effects toward no change.
+1. **Raw geocodes vs. LION placement:** about a third of records change site between the two. Errors mostly **dilute** effects toward no change; the LION-placed check gives the same conclusion.
 2. **Calendar-year resolution in the analysis:** a camera activated in December and one activated in January of the next year land in different cohorts. The activation year is dropped from both periods to limit this.
-3. **Location text ≠ physical camera:** merging texts within 100 ft (#65) is a heuristic.
+3. **Location text ≠ physical camera:** merging texts within 100 ft is a heuristic.
 4. **Warning period unknown:** the true start may come weeks before the first ticket.
 5. **Schedule-change confusion:** 95 "medium" activations may be existing cameras ticketing more hours.
