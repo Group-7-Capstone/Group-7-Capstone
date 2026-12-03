@@ -116,6 +116,12 @@ class PanelConfig:
     # intersections split at this NYC Walks weekday peak volume, the median among
     # 2018-24 camera sites (#72), so the two types hold equal numbers of cameras.
     foot_traffic_cut: float = 519.0
+    # Speed-camera eligibility (#97): a site counts as in a school speed zone if it is
+    # within this distance of a school point. VTL 1180-b(c)(4): "a radial distance not
+    # to exceed one thousand three hundred twenty feet from a school building,
+    # entrance, or exit" (revision of 2026-06-19). School points stand in for buildings
+    # and entrances, so this slightly undercounts eligible sites.
+    school_zone_ft: float = 1320.0
 
 
 @dataclass(frozen=True)

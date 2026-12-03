@@ -24,6 +24,7 @@ It pulls, in order, and skips anything already downloaded:
 | 5 | MIT NYC Walks pedestrian network | 430 MB |
 | 6 | DOT traffic counts (`7ym2-wayt`) | 4 MB |
 | 7 | DOT Vision Zero View layers (seven datasets) | 2 MB |
+| 8 | K-12 schools, DCP Facilities Database (`ji82-xba5`) | under 1 MB |
 
 About **3.1 GB** in all, into `data/raw/`, `data/lion/` and `data/nycwalks/` (all git-ignored). Camera tickets take most of the time: on our last pull, fiscal years 2018–27 took about 4 hours (timestamps in the provenance log below). An interrupted run starts again at the first dataset it hadn't finished. Every pull is logged with its dataset ID, query and time in the `_provenance` table of `data/raw/nyc_open_data.duckdb`. Dataset IDs and queries are named constants in [`data/download.py`](data/download.py).
 
@@ -51,7 +52,7 @@ Runtimes below were measured on a Windows laptop with both tables already cached
 |---|---|---|---|---|
 | 1 | `experiments/did_first_camera.ipynb` | Camera effect, staggered comparison (#87) | Camera-effect panel | under 1 min |
 | 2 | `experiments/did_robustness.ipynb` | Robustness: Vision Zero co-treatment, LION camera locations, catchments (#90) | Camera-effect panel; Vision Zero (downloads if missing) | about 4 min |
-| 3 | `experiments/placement.ipynb` | Where cameras sit relative to KSI risk (#90) | Risk panel | about 4 min |
+| 3 | `experiments/placement.ipynb` | Where cameras sit relative to KSI risk, and school-zone eligibility (#90, #97) | Risk panel; schools (downloads if missing) | about 4 min |
 | 4 | `final-report/figures.ipynb` | Report and poster figures | **Notebooks 1–3 first** (it copies their charts) | under 1 min |
 | 5 | `final-report/eda.ipynb` | Camera rollout and ticket EDA | Camera files only | under 1 min |
 

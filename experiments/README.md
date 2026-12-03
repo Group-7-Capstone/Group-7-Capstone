@@ -8,7 +8,7 @@ One question per notebook. Each imports layer code and saves charts and tables t
 |---|---|---|---|
 | `did_first_camera.ipynb` | Do first speed cameras reduce injury crashes? Staggered comparison with future camera sites (#87) | Camera-effect panel | under 1 min |
 | `did_robustness.ipynb` | Does the result survive Vision Zero co-treatment, LION camera locations and catchments? (#90) | Camera-effect panel, Vision Zero | about 4 min |
-| `placement.ipynb` | Where are cameras, compared with where KSI risk is? (#90) | Risk panel | about 4 min |
+| `placement.ipynb` | Where are cameras, compared with where KSI risk is, counting only school-zone sites? (#90, #97) | Risk panel, schools | about 4 min |
 | `eb_group_sizing.ipynb` | How big are the comparison pool, cohorts and site types? Counts only (#72) | Raw data | about 1.5 min |
 | `eb_spf.ipynb` | The EB safety performance function and its checks (#75) | Camera-effect panel | about 13 min |
 | `eb_expected.ipynb` | EB expected KSI and camera effect at first-camera sites (#77, #79) | Camera-effect panel | about 3 min |

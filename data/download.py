@@ -352,11 +352,22 @@ def download_vision_zero(force: bool = False) -> dict[str, int]:
     }
 
 
+# DCP Facilities Database: every K-12 school (public, charter, non-public, special
+# education, GED/alternative) with a point location, for school-zone eligibility (#97).
+SCHOOLS_ID = "ji82-xba5"
+SCHOOLS_WHERE = "facgroup = 'SCHOOLS (K-12)'"
+
+
+def download_schools(force: bool = False) -> int:
+    """Pull every K-12 school from the Facilities Database into table `schools`."""
+    return fetch_soda(SCHOOLS_ID, "schools", SCHOOLS_WHERE, force=force)
+
+
 def download_all(force: bool = False) -> None:
     """Pull every raw dataset the pipeline reads, skipping anything already cached.
 
     Run as `uv run python -m data.download`. A first run takes a few hours (camera
-    tickets are most of it) and about 3.5 GB of disk; see REPRODUCE.md.
+    tickets are most of it) and about 3.1 GB of disk; see REPRODUCE.md.
     """
     steps = [
         ("crashes, vehicles, persons", download_crashes),
@@ -367,6 +378,7 @@ def download_all(force: bool = False) -> None:
         ("NYC Walks", download_nycwalks),
         ("traffic counts", download_traffic_counts),
         ("Vision Zero layers", download_vision_zero),
+        ("schools (Facilities Database)", download_schools),
     ]
     for i, (name, step) in enumerate(steps, 1):
         print(f"[{i}/{len(steps)}] {name}", flush=True)
