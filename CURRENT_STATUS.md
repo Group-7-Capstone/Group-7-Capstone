@@ -3,7 +3,7 @@
 > Temporary context. Update it as items are finished and delete what's resolved. The lasting rules are in `AGENTS.md`, and background and findings are in `README.md`.
 
 ## Direction
-DOT agreed (Nov 2026) that we focus on **speed cameras**: about 3,000 switched on between 2017 and 2024, against a few dozen red light cameras. The analysis is complete, pending review and the final report:
+DOT agreed (Nov 2026) that we focus on **speed cameras**: about 3,000 switched on between 2017 and 2024, against a few dozen red light cameras. The analysis is complete and merged; the final report remains:
 1. **Camera effect:** not detectable in injury crashes at a first camera's site. The cleanest estimate is 0.94 (0.76–1.15), which rules out reductions above about 24%. KSI is suggestive (0.58–0.67) but imprecise.
 2. **Direction:** no extra benefit on the enforced approach (#99).
 3. **Placement:** cameras sit at sites holding 5% of predicted KSI, against 24% for the best school-zone sites (#97).
@@ -17,16 +17,16 @@ Because the effect isn't identified, risk × effect siting (Nguyen 2026) can't b
 | Camera dates, locations, directions | `preprocessing/cameras.py` (#23), LION placement (#45), directions; see `preprocessing/CAMERAS.md` | Done |
 | KSI risk model | `NegativeBinomialModel`, top-k and calibration validation (midterm notebook) | Done |
 | EB baseline and effect | SPF (#75), expected counts (#77), effect: KSI θ 1.42 with a matching placebo (#79); injury θ 1.17 with a failed trend check (#80) | Done: failed checks, kept as the record of why the design changed |
-| Staggered comparison | Future camera sites as comparison (#87): injury placebo gate fails (pre-activation spike) | PR #91 |
-| Robustness | Vision Zero co-treatment (gate passes when dropped, θ 0.94), LION locations, catchments (#90) | PR #92 |
-| Gap checks, bound, bridge | Neighbor grouping, comparison-site spike, published estimates, naive → estimate bridge (#98) | PR #103 |
-| Approach-level effect | Enforced vs. other approaches at the same site (#99) | PR #104 |
-| Placement | Coverage (#94) and school-zone eligibility (#97) | PRs #94, #102 |
-| Figures and reproducibility | Report figures (#95); one download command, `REPRODUCE.md`, caching (#93, #101) | PRs #93, #95, #101 |
-| Validity table, README, status | #100 | Done |
-| Ticket drop-off | First-year ticket decline per speed camera, reproducing Yihan's #58 on the shared pipeline: median −34%, 81% decline | This PR |
+| Staggered comparison | Future camera sites as comparison (#87): injury placebo gate fails (pre-activation spike) | Merged (#91) |
+| Robustness | Vision Zero co-treatment (gate passes when dropped, θ 0.94), LION locations, catchments (#90) | Merged (#92) |
+| Gap checks, bound, bridge | Neighbor grouping, comparison-site spike, published estimates, naive → estimate bridge (#98) | Merged (#103) |
+| Approach-level effect | Enforced vs. other approaches at the same site (#99) | Merged (#104) |
+| Placement | Coverage (#94) and school-zone eligibility (#97) | Merged (#94, #102) |
+| Figures and reproducibility | Report figures (#95); one download command, `REPRODUCE.md`, caching (#93, #101) | Merged (#93, #95, #101) |
+| Validity table, README, status | `final-report/VALIDITY.md`, README findings and diagram (#100) | Merged (#105) |
+| Ticket drop-off | First-year ticket decline per speed camera, reproducing Yihan's #58 on the shared pipeline: median −34%, 81% decline | Merged (#106). #58 stays open for Yihan's clustering, which is only on her branch |
 
-**Merge order:** #91 → #92 → #93 → #94 → #95 → #101 → #102 → #103 → #104 → #100's PR. Then close #87, #90 and #97–#100.
+**All merged Dec 3** (#91–#95, #101–#106); #87, #90 and #97–#100 are closed.
 
 **Outcomes:**
 - **Camera effect:** injury crashes are the primary outcome. The 2019 KSI coding change makes KSI before–after comparisons spanning 2019 unusable (#79, #80). KSI is secondary.
