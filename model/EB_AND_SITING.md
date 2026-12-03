@@ -63,7 +63,21 @@ A site with a long or busy record (large μ·n) leans on its own count. A quiet 
 - **Staggered comparison with not-yet-treated camera sites (#87, `model/did.py`, `experiments/did_first_camera.ipynb`).** Injury θ = 0.89 (0.78–1.02), but the pre-set placebo gate **fails**: θ = 0.78 (0.67–0.93).
   - Injury crashes spiked about three years before activation (1.26× in g − 3) and held level after it (0.94–0.98× against g − 2).
   - KSI: θ = 0.67 (0.43–0.98), about ±47%, which misses the ±25% siting bar.
-- **Conclusion across #79, #80 and #87:** the effect of a first speed camera can't be identified with public data. DOT places cameras after crash spikes that fade on their own, so **raw before–after numbers at camera sites overstate camera effects**. No estimated θ is used for siting. Last robustness checks: #90.
+- **Conclusion across #79, #80 and #87:** the effect of a first speed camera can't be identified with public data. **Raw before–after numbers at camera sites overstate camera effects**: most of a naive −24% also happened at sites with no camera (#98 bridge), and DOT places cameras after crash spikes that fade on their own. No estimated θ is used for siting. Last robustness checks: #90.
+
+**What the result rules out, and how it compares with DOT's own number (#98).**
+- **The bound.** The cleanest estimate, injury θ = 0.94 (0.76–1.15) on sites with no other Vision Zero project nearby (#90), **rules out injury reductions larger than about 24% and increases larger than about 15%** at a first speed camera's site. That is the headline form of "no detectable effect".
+- **DOT's estimate** (*New York City Automated Speed Enforcement Program: 2024 Report*, p. 20; the source of the midterm report's "14%"):
+  - **What it measured:** cameras installed in 2022, injuries and fatalities from 6am to 10pm, 2021 vs. 2023.
+  - **Camera corridors:** within ¼ mi of the camera, down 3%.
+  - **Control corridors:** the same corridor more than ¼ mi from any camera, up 11%.
+  - **The 14%:** DOT reports it as "14% fewer injuries and fatalities than control locations". It is the gap between the two changes; as a ratio it is 0.87, about 13% fewer.
+- **How it compares.**
+  - DOT's design corrects for the citywide trend, like our bridge's steps 2–3 (0.92 and 0.89). It doesn't correct for regression to the mean or co-treatment, uses one year on each side, and gives no interval.
+  - Its 0.87 sits inside our interval, so **our data neither confirm nor rule out DOT's estimate.** Effects that size are below what public crash data can detect at a camera's own site.
+  - DOT's control corridors use the same ¼ mi as our comparison buffer (#64, #100).
+- **Wording for the final report:** the midterm called this "a longitudinal study of fixed speed camera locations in NYC [that] found a 14% reduction in crash volume". It is DOT's 2024 program report, it measures injuries and fatalities rather than crash volume, and it compares 2021 with 2023.
+- **Other midterm sources:** the UIC Chicago study and the article at doi:10.1016/j.trip.2025.101373 couldn't be read from public links (blocked or paywalled), so neither is used for a number here.
 
 ## Who is compared with whom
 
@@ -161,6 +175,7 @@ The **stress test** shrinks the differences between type CMFs step by step towar
 - **Later robustness checks:** injury crashes, and pedestrian KSI with foot traffic as its natural exposure. KSI mixes pedestrians, cyclists and vehicle occupants, and foot traffic is exposure only for pedestrians. The earlier convergence failure on these outcomes may be fixed by `start_alpha` (#76).
 
 ## References
+- NYC DOT (2024). *New York City Automated Speed Enforcement Program: 2024 Report.* https://www.nyc.gov/html/dot/downloads/pdf/speed-camera-report.pdf. The injury comparison for 2022 cameras (p. 20).
 - Hauer, E. (1997). *Observational Before–After Studies in Road Safety.* Pergamon. The EB before–after method.
 - Nguyen (2026). "Learning to allocate automated speed enforcement." *Case Studies on Transport Policy.* Source of the risk × effect placement comparison and stress test.
 - Sevtsuk, A. et al. "Spatial Distribution of Foot-traffic in New York City and Applications for Urban Planning." *Nature Cities.* doi:10.1038/s44284-025-00383-y. The NYC Walks pedestrian volumes.

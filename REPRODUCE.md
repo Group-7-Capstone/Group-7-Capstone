@@ -51,7 +51,7 @@ Runtimes below were measured on a Windows laptop with both tables already cached
 | # | Notebook | Answers | Needs | Runtime |
 |---|---|---|---|---|
 | 1 | `experiments/did_first_camera.ipynb` | Camera effect, staggered comparison (#87) | Camera-effect panel | under 1 min |
-| 2 | `experiments/did_robustness.ipynb` | Robustness: Vision Zero co-treatment, LION camera locations, catchments (#90) | Camera-effect panel; Vision Zero (downloads if missing) | about 4 min |
+| 2 | `experiments/did_robustness.ipynb` | Robustness: Vision Zero co-treatment, LION camera locations, catchments (#90) | Camera-effect panel; Vision Zero (downloads if missing) | about 7 min |
 | 3 | `experiments/placement.ipynb` | Where cameras sit relative to KSI risk, and school-zone eligibility (#90, #97) | Risk panel; schools (downloads if missing) | about 4 min |
 | 4 | `final-report/figures.ipynb` | Report and poster figures | **Notebooks 1–3 first** (it copies their charts) | under 1 min |
 | 5 | `final-report/eda.ipynb` | Camera rollout and ticket EDA | Camera files only | under 1 min |
@@ -75,7 +75,7 @@ Runtimes below were measured on a Windows laptop with both tables already cached
 | 15 | `experiments/traffic_exposure.ipynb` | DOT traffic counts (#35) | Risk panel | about 10 min |
 | 16 | `experiments/neighbor_ticket_event_study.ipynb` | Does a new camera change tickets at cameras nearby (#64) | Camera tickets | about 14 min |
 
-Notebooks within a table don't depend on each other, except `figures.ipynb`. Running all of them takes about 80 minutes, including the two first builds. `neighbor_ticket_event_study` was timed while another job ran, so its runtime may be a little high.
+Notebooks within a table don't depend on each other, except `figures.ipynb`. Running all of them takes about 85 minutes, including the two first builds. `neighbor_ticket_event_study` was timed while another job ran, so its runtime may be a little high.
 
 ## Troubleshooting
 - **`... not found; run data.download...`:** a raw file is missing. Rerun step 2.
