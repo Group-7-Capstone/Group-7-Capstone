@@ -84,6 +84,13 @@ A site with a long or busy record (large μ·n) leans on its own count. A quiet 
 - **Wording for the final report:** the midterm's "longitudinal study of fixed speed camera locations in NYC [that] found a 14% reduction in crash volume" is Gao et al. (2025). It measures all crashes and has no comparison sites. DOT's 2024 report separately gives "14% fewer injuries and fatalities" against control corridors. The two are different studies that happen to land on the same number.
 - **A note on Gao et al.'s dates:** the paper gives the after-period end as "March 22, 2022" but names the "NYS on PAUSE" order, which took effect on March 22, 2020. We read it as 2020.
 
+**Does the approach a camera enforces matter? (#99, `experiments/approach_effect.ipynb`).**
+- **Design:** at 436 first-camera sites whose cameras enforce one direction, injury crashes on the enforced approach (any vehicle traveling that direction) are compared with the other approaches at the same site, in the same years, using #87's windows. Comparing within a site cancels the spike, co-treatment, coding and citywide confounds that sank the site-level designs.
+- **Gates pass:** 1.00 (0.69–1.51) against the opposite direction, 0.83 (0.59–1.12) against cross streets.
+- **Estimates:** 1.09 (0.80–1.40) against the opposite direction (primary), 0.99 (0.72–1.31) against cross streets. **No change is concentrated on the enforced approach.** Approach-specific reductions up to about 20% can't be ruled out; the intervals are conservative.
+- **Reading:** public crash data give no basis for choosing a camera's approach by crash outcomes. The law already directs DOT to weigh speed data, and per-approach speeds are where direction shows up.
+- **Disclosure:** crude counts were seen before the plan was approved (#99).
+
 ## Who is compared with whom
 
 About 1,500 speed cameras switched on in 2019–21, so few sites stay far from a camera for the whole period. The comparison group is therefore **staggered** (`preprocessing.comparison.exposure_status`). Each non-camera site-year is:
