@@ -50,32 +50,31 @@ Runtimes below were measured on a Windows laptop with both tables already cached
 ### Main results (the final report)
 | # | Notebook | Answers | Needs | Runtime |
 |---|---|---|---|---|
-| 1 | `experiments/did_first_camera.ipynb` | Camera effect, staggered comparison (#87) | Camera-effect panel | under 1 min |
-| 2 | `experiments/did_robustness.ipynb` | Robustness: Vision Zero co-treatment, LION camera locations, catchments (#90) | Camera-effect panel; Vision Zero (downloads if missing) | about 7 min |
-| 2b | `experiments/approach_effect.ipynb` | Does the camera's direction matter? Enforced vs. other approaches (#99) | Camera-effect panel; builds and caches crash counts by approach on first run | about 5 min |
-| 2c | `experiments/ticket_dropoff.ipynb` | First-year drop-off in speed-camera tickets (#58) | Ticket tables; builds and caches weekly counts on first run | about 10 min first, under 1 min after |
-| 3 | `experiments/placement.ipynb` | Where cameras sit relative to KSI risk, and school-zone eligibility (#90, #97) | Risk panel; schools (downloads if missing) | about 4 min |
-| 4 | `final-report/figures.ipynb` | Report and poster figures | **Notebooks 1–3 first** (it copies their charts) | under 1 min |
-| 5 | `final-report/eda.ipynb` | Camera rollout and ticket EDA | Camera files only | under 1 min |
+| 1 | `experiments/did_first_camera.ipynb` | Camera effect: comparison with sites that got cameras later | Camera-effect panel | under 1 min |
+| 2 | `experiments/did_robustness.ipynb` | Robustness: other safety projects, LION camera locations, catchments; the before–after bridge | Camera-effect panel; Vision Zero (downloads if missing) | about 7 min |
+| 3 | `experiments/approach_effect.ipynb` | Does the camera's direction matter? Enforced vs. other approaches | Camera-effect panel; builds and caches crash counts by approach on first run | about 5 min |
+| 4 | `experiments/ticket_dropoff.ipynb` | First-year drop-off in speed-camera tickets | Ticket tables; builds and caches weekly counts on first run | about 10 min first, under 1 min after |
+| 5 | `experiments/neighbor_ticket_event_study.ipynb` | Does a new camera change tickets at cameras nearby? | Camera tickets | about 14 min |
+| 6 | `experiments/placement.ipynb` | Where cameras sit relative to KSI risk, and school-zone eligibility | Risk panel; schools (downloads if missing) | about 4 min |
+| 7 | `midterm-report/ksi_model.ipynb` | The KSI risk model | Risk panel | about 9 min |
+| 8 | `final-report/eda.ipynb` | Camera rollout and ticket EDA | Camera files only | under 1 min |
+| 9 | `final-report/figures.ipynb` | Report figures and the interactive map | **Notebooks 1–8 first** (it copies their charts) | under 1 min |
 
-### The Empirical Bayes analyses (why the design changed)
+### Design history: the first design we tried (Empirical Bayes)
 | # | Notebook | Answers | Needs | Runtime |
 |---|---|---|---|---|
-| 6 | `experiments/eb_group_sizing.ipynb` | Group sizes and site types, counts only (#72) | Raw data | about 1.5 min |
-| 7 | `experiments/eb_spf.ipynb` | The safety performance function (#75) | Camera-effect panel | about 13 min |
-| 8 | `experiments/eb_expected.ipynb` | KSI expected counts and effect; failed placebo (#77, #79) | Camera-effect panel | about 3 min |
-| 9 | `experiments/eb_injury.ipynb` | Injury effect; failed trend check (#80) | Camera-effect panel | about 4 min |
+| 10 | `experiments/eb_group_sizing.ipynb` | Group sizes and site types, counts only | Raw data | about 1.5 min |
+| 11 | `experiments/eb_spf.ipynb` | The safety performance function | Camera-effect panel | about 13 min |
+| 12 | `experiments/eb_expected.ipynb` | KSI expected counts and effect; fails its pre-camera check | Camera-effect panel | about 3 min |
+| 13 | `experiments/eb_injury.ipynb` | Injury effect; the trend check fails | Camera-effect panel | about 4 min |
 
-### KSI risk model and earlier experiments
+### Risk-model experiments
 | # | Notebook | Answers | Needs | Runtime |
 |---|---|---|---|---|
-| 10 | `midterm-report/ksi_model.ipynb` | The standard KSI risk model | Risk panel | about 9 min |
-| 11 | `experiments/ksi_crash_history_predictors.ipynb` | Which past crashes predict KSI | Risk panel | about 3 min |
-| 12 | `experiments/ksi_road_design_predictors.ipynb` | Road design beyond crash history | Risk panel | **Doesn't run on current code (since #49).** Kept for its Nov write-up; superseded by `midterm-report/ksi_model.ipynb`, which uses year-matched road features |
-| 13 | `experiments/ksi_crash_types_and_road_design.ipynb` | Crash types and road features (draft) | Risk panel | about 3 min |
-| 14 | `experiments/pedestrian_exposure.ipynb` | NYC Walks foot traffic (#33) | Risk panel | about 6 min |
-| 15 | `experiments/traffic_exposure.ipynb` | DOT traffic counts (#35) | Risk panel | about 10 min |
-| 16 | `experiments/neighbor_ticket_event_study.ipynb` | Does a new camera change tickets at cameras nearby (#64) | Camera tickets | about 14 min |
+| 14 | `experiments/ksi_crash_history_predictors.ipynb` | Which past crashes predict KSI | Risk panel | about 3 min |
+| 15 | `experiments/ksi_crash_types_and_road_design.ipynb` | Crash types and road features (draft) | Risk panel | about 3 min |
+| 16 | `experiments/pedestrian_exposure.ipynb` | NYC Walks foot traffic | Risk panel | about 6 min |
+| 17 | `experiments/traffic_exposure.ipynb` | DOT traffic counts | Risk panel | about 10 min |
 
 Notebooks within a table don't depend on each other, except `figures.ipynb`. Running all of them takes about 85 minutes, including the two first builds. `neighbor_ticket_event_study` was timed while another job ran, so its runtime may be a little high.
 

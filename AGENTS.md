@@ -1,6 +1,6 @@
 # AGENTS.md
 
-These rules apply to every coding session. Project background is in `README.md`. **Before starting a task, read `CURRENT_STATUS.md`**, and follow the `AGENTS.md` inside `data/` or `preprocessing/` when you work there.
+These rules apply to every coding session. Project background is in `README.md`. How the analysis works is in `METHODS.md`. Follow the `AGENTS.md` inside `data/` or `preprocessing/` when you work there.
 
 ## Architecture: the layers never mix
 `data/ → preprocessing/ → model/ → validation/`
