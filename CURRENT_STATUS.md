@@ -47,7 +47,7 @@ Because the effect isn't identified, risk × effect siting (Nguyen 2026) can't b
 ## External data
 - **Pending, don't build against yet:** DOT crash narratives (MV-104), which may be released later for QA/QC.
 
-**NYC Walks pedestrian volume (#33), in review.**
+**NYC Walks pedestrian volume (#33), done.**
 - **What we use:** City Form Lab's ([project page](https://cityform.mit.edu/projects/nycwalks); Sevtsuk et al., *Nature Cities*, doi:10.1038/s44284-025-00383-y) published SHP of modeled peak-hour pedestrian volume per sidewalk and crosswalk segment for a typical 2018–19 weekday. No license is stated, so cite the paper. Download it with `data.download.download_nycwalks()`.
 - **Features:** `preprocessing/pedestrians.py` takes the busiest segment within 100 ft of each site (weekday 8–9 AM + 12:30–1:30 PM + 5–6 PM) and gives `FEATURE_SETS["pedestrian"]`. 97% of intersections and 95% of mid-block sites match; the rest get the median and `ped_missing`.
 - **Not used:** the paper's `.pckl` files are Random Forest calibrators. Rerunning them needs their `madina` network model and proprietary InfoGroup business data, so we use the published estimates only.
@@ -61,7 +61,7 @@ Because the effect isn't identified, risk × effect siting (Nguyen 2026) can't b
 
 Combine it with the other exposure proxies: LION road class and lanes, and Citi Bike (#51). Following the paper, report results under several exposure versions rather than relying on one.
 
-**Traffic counts (#35), in review: don't use.** `preprocessing/traffic.py` turns DOT's Automated Traffic Volume Counts (`7ym2-wayt`, `data.download.download_traffic_counts()`) into weekday daily traffic per site, and `experiments/traffic_exposure.ipynb` tests it.
+**Traffic counts (#35), done: don't use.** `preprocessing/traffic.py` turns DOT's Automated Traffic Volume Counts (`7ym2-wayt`, `data.download.download_traffic_counts()`) into weekday daily traffic per site, and `experiments/traffic_exposure.ipynb` tests it.
 - Counts reach only 4.5% of sites (11.5% of KSI, 9.4% of speed-camera sites), mostly big roads. Filling in the rest from road features gives a cross-validated R² of 0.24.
 - On the road-only + pedestrian model, no version (counted flag, imputed, counted-else-imputed, counted sites only) changes top-k KSI capture beyond noise. After road and pedestrian features, traffic is 1.05× KSI per doubling (0.95 to 1.17).
 - Only a source that covers every segment (e.g. NYSDOT AADT) would be worth revisiting.
