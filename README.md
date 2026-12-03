@@ -63,10 +63,13 @@ Which layer holds D and E is still open. Decisions and results are recorded in [
 | [`preprocessing/CAMERAS.md`](preprocessing/CAMERAS.md) | Exactly how camera locations and activation dates are inferred, field by field |
 | [`data/DATA_CHANGES.md`](data/DATA_CHANGES.md) | Changes in the open data (crash reporting, tickets, camera program) and the decisions they drove |
 | [`final-report/FIGURES.md`](final-report/FIGURES.md) | What the data can and can't answer; ranked report and poster figures |
+| [`REPRODUCE.md`](REPRODUCE.md) | Download command, notebook run order and runtimes |
 | [`experiments/README.md`](experiments/README.md) | One line per analysis notebook |
 | [`CURRENT_STATUS.md`](CURRENT_STATUS.md) | Work in progress and open decisions |
 
 ## Setup
+**To reproduce every result from a fresh clone (one download command, then the notebooks in order), follow [`REPRODUCE.md`](REPRODUCE.md).**
+
 The team uses [uv](https://docs.astral.sh/uv/) on both macOS and Windows.
 ```bash
 uv sync              # create or update .venv from uv.lock

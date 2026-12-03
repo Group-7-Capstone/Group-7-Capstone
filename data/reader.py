@@ -8,8 +8,8 @@ import pandas as pd
 from data.base import NYCWALKS_DIR, get_connection, lion_release_dir
 
 CAMERA_DATA_DIR = Path(__file__).resolve().parent / "camera_data"
-# DCP's LION street centerline file geodatabase, release 26c, downloaded by hand
-# (git-ignored). Other releases come from `download.download_lion`.
+# DCP's LION street centerline file geodatabase, release 26c (git-ignored), from
+# `download.download_lion_sites`. Other releases come from `download.download_lion`.
 LION_PATH = Path(__file__).resolve().parent / "lion" / "lion.gdb"
 NYCWALKS_PATH = NYCWALKS_DIR / "SHP" / "NYC_pednetwork_estimates_counts_2018-2019.shp"
 
