@@ -13,7 +13,7 @@ The figures should only support claims the data can carry. Updated Dec 2 with th
 | …**KSI** specifically? | **Suggestive only** | θ ≈ 0.6–0.7 in every version, but about ±47% in the main analysis. Not used for siting. |
 | Do before–after numbers at camera sites overstate the effect? | **Yes** | Cameras go where crashes just spiked, and 44% of first-camera sites got another Vision Zero project at the same time. |
 | Does camera or crash geocoding drive the results? | **No** | LION locations and 300 ft catchments change no verdict (#90). |
-| Where is risk relative to current cameras? | **Yes** | Camera sites hold 5% of predicted 2026 KSI; the same number of highest-risk sites hold 26% (school-zone limits apply). |
+| Where is risk relative to current cameras? | **Yes** | Camera sites hold 5% of predicted 2026 KSI; the same number of highest-risk school-zone sites hold 24% (26% counting every site). 155 of the top 1,000 sites are in school zones with no camera within ¼ mi (#97). |
 | What does **adding a camera next to one already running** do? | **Out of scope** | Needs the exposed-pool trend fixed. |
 
 ## Shortlist
@@ -36,7 +36,7 @@ D3 (one EB site explained) is dropped: EB is no longer the main design. The equi
 |---|---|---|---|
 | R1 | Camera effect with the placebo gate (injury and KSI) | `r1_camera_effect.png` | The main answer and its credibility check together. **Poster.** |
 | R1b | Year-by-year profile around activation | `r1b_event_profile.png` | The crash spike before cameras arrive, then flat. **Poster** if space allows. |
-| R2 | Placement coverage | `r2_camera_coverage.png` | Where cameras are relative to risk. **Poster.** |
+| R2 | Placement coverage, school-zone sites against all sites | `r2_camera_coverage.png` | Where cameras are relative to risk, against the benchmark DOT could reach (#97). **Poster.** |
 
 R3 (equity) is out of scope (`CURRENT_STATUS.md`).
 

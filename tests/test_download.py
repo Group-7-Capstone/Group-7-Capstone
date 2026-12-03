@@ -182,11 +182,12 @@ def test_download_lion_sites_keeps_an_existing_copy(tmp_path, monkeypatch):
 def test_download_all_runs_every_step_in_order(monkeypatch):
     called = []
     for name in ["download_crashes", "download_tickets", "download_lion_sites",
-                 "download_nycwalks", "download_traffic_counts", "download_vision_zero"]:
+                 "download_nycwalks", "download_traffic_counts", "download_vision_zero",
+                 "download_schools"]:
         monkeypatch.setattr(download, name, lambda force, n=name: called.append(n))
     monkeypatch.setattr(download, "download_lion", lambda r, force: called.append(r))
     download.download_all()
     assert called[:3] == ["download_crashes", "download_tickets", "download_lion_sites"]
     assert called[3:13] == list(download.LION_RELEASES)
     assert called[13:] == ["download_nycwalks", "download_traffic_counts",
-                           "download_vision_zero"]
+                           "download_vision_zero", "download_schools"]
