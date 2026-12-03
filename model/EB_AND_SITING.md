@@ -99,7 +99,12 @@ About 1,500 speed cameras switched on in 2019–21, so few sites stay far from a
 
 At ¼ mi, unexposed sites fall from about 128k in 2017 to 37k in 2025.
 
-**Buffer: ¼ mi, provisional.** It matches the #63 neighbor radius, which gives no written reason for it. The interim evidence is #64's ticket rings: about −5% out to 1,000 ft, −1.8% (n.s.) at 1,000–1,320 ft and about 0 beyond ¼ mi. That is tickets, not crashes, so #28's crash rings set the final value. Sensitivity runs at 500 ft and ½ mi; the ½ mi pool falls to about 6k sites after 2020, so it is weak for later cohorts.
+**Buffer: ¼ mi (settled Dec 3, #100).**
+- **Origin:** chosen in #63 as the neighbor radius, before any evidence existed.
+- **Evidence (#64's ticket rings):** a running camera's tickets drop about 5% when a new camera switches on within 1,000 ft, and −1.8% (n.s.) at 1,000–1,320 ft. Beyond ¼ mi the ring is −0.4% (−3.2% to +2.5%, 887 events), which bounds spillover at about 3%.
+- **Why ¼ mi:** the effect fades somewhere between 1,000 ft and ¼ mi, so ¼ mi is the conservative edge. A larger buffer only shrinks the pool (to about 6k sites after 2020 at ½ mi); a smaller one risks spillover into the comparison.
+- **Independent check:** DOT's own control corridors use the same ¼ mi (2024 report).
+- **Limits:** tickets, not crashes, and fewer tickets could also mean diversion. Crash rings (#28) were dropped as underpowered.
 
 **Two estimands, by neighbor status at activation (#63):**
 

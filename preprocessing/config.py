@@ -105,12 +105,12 @@ class PanelConfig:
     # A camera belongs to the nearest site centroid within this many feet.
     camera_radius_ft: float = 150.0
     # EB comparison pool (#27): a site counts as exposed once a speed camera within
-    # this straight-line distance activates. PROVISIONAL: 1/4 mi matches the #63
-    # neighbor radius, which has no written rationale. Interim evidence (#64, ticket
-    # drop at a running camera when a new one switches on): 0-500 ft -4.7%,
-    # 500-1,000 ft -4.9% (p=0.09), 1,000-1,320 ft -1.8% (n.s.), 1/4-1/2 mi -0.4%.
-    # That is tickets, not crashes; #28's crash rings set the final value.
-    # Sensitivity at 500 ft and 1/2 mi.
+    # this straight-line distance activates. 1/4 mi was chosen in #63 and is
+    # supported by #64's ticket rings (drop at a running camera when a new one
+    # switches on): 0-500 ft -4.7%, 500-1,000 ft -4.9%, 1,000-1,320 ft -1.8% (n.s.),
+    # 1/4-1/2 mi -0.4% (-3.2% to +2.5%, 887 events), so spillover beyond 1/4 mi is
+    # bounded at about 3%. A larger buffer only shrinks the pool, so 1/4 mi is the
+    # conservative edge (#100). Crash rings (#28) were dropped as underpowered.
     comparison_buffer_ft: float = 1320.0
     # Site types for the camera effect (fixed Nov 30, 2026; model/EB_AND_SITING.md):
     # intersections split at this NYC Walks weekday peak volume, the median among

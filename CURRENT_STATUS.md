@@ -1,46 +1,45 @@
 # Current Status
 
-> Temporary context. Update it as items are finished and delete what's resolved. The lasting rules are in `AGENTS.md`, and background is in `README.md`.
+> Temporary context. Update it as items are finished and delete what's resolved. The lasting rules are in `AGENTS.md`, and background and findings are in `README.md`.
 
 ## Direction
-DOT agreed (Nov 2026) that we focus on **speed cameras**. About 3,000 speed cameras switched on between 2017 and 2024, so we can measure their effect. Only a few dozen red light cameras did. The project now has two parts:
-1. **Camera effect:** how much a speed camera cuts crashes, and at which kinds of sites.
-2. **Placement:** does ranking sites by **risk × effect** beat placing cameras where crashes are highest? This idea comes from Nguyen (2026), "Learning to allocate automated speed enforcement" (*Case Studies on Transport Policy*). We keep its policy comparison and stress tests, at site level instead of borough level, and without its reinforcement learning.
+DOT agreed (Nov 2026) that we focus on **speed cameras**: about 3,000 switched on between 2017 and 2024, against a few dozen red light cameras. The analysis is complete, pending review and the final report:
+1. **Camera effect:** not detectable in injury crashes at a first camera's site. The cleanest estimate is 0.94 (0.76–1.15), which rules out reductions above about 24%. KSI is suggestive (0.58–0.67) but imprecise.
+2. **Direction:** no extra benefit on the enforced approach (#99).
+3. **Placement:** cameras sit at sites holding 5% of predicted KSI, against 24% for the best school-zone sites (#97).
+
+Because the effect isn't identified, risk × effect siting (Nguyen 2026) can't be ranked. Placement is reported as coverage instead. Caveats and their evidence: `final-report/VALIDITY.md`.
 
 ## Plan
 | Step | What | Status |
 |---|---|---|
-| Site × year table | LION intersection and mid-block sites, crash counts, road features, camera flags (`preprocessing/panel.py`) | Done |
-| KSI risk model | `NegativeBinomialModel` with top-k and calibration validation (midterm notebook) | Done. Still to do: exclude or flag sites that already have a camera, so risk means "without a camera" |
-| Speed-camera activation dates | `camera_activation_dates.csv` | Needs a speed-specific rule (see below) |
-| Speed-camera locations | `camera_locations.py`, `camera_directions.py` | Needs a location check (see below) |
-| Comparison group | Staggered: a non-camera site-year is `unexposed` until a speed camera within ¼ mi (provisional, see below) activates, then `exposed` for good (`preprocessing/comparison.py`, #27). Isolated/cluster cameras are compared with unexposed site-years (first-camera effect); neighbor-already-active cameras (#63) with exposed ones (marginal effect). Unexposed sites at ¼ mi: 128k in 2017, 37k in 2025 | Done (#27). Treated sites: `treated_sites` (#72) |
-| Baseline | SPF (#75): four negative binomial fits (unexposed/exposed × intersection/mid-block) on site features only, year-matched roads 2017–25 (`experiments/eb_spf.ipynb`). EB expected counts for first-camera sites (#77): 146.9 ± 7.8 after-period KSI without cameras; calibration checks −2.0% and +1.3%. Before the marginal effect, fix the exposed-pool year factors (5–25% above never-exposed at intersections after 2020) | SPF and first-camera EB in review; marginal EB to do |
-| Camera effect | EB can't identify it: KSI θ 1.42 with a matching placebo excess (#79); injury θ 1.17 with a failed EB check, a composition-biased trend (θ 1.04 with a fixed-composition trend) (#80). Staggered comparison with not-yet-treated camera sites (#87): injury placebo gate fails (pre-activation spike, then flat); KSI 0.67 (±47%). **Effect not identified with public data. Finish checks: #90** (co-treatment, LION locations, catchments, placement, figures). Earlier design: EB before–after at camera sites. Site types fixed Nov 30: intersection × high/low foot traffic, with mid-block sites taking the pooled effect because NYPD places most crashes at intersections (`model/EB_AND_SITING.md`; block-level check #74). Checks: the Q3 2024 NYPD location-recording change; staggered rollout; enforced vs. unenforced hours; the August 2022 switch to 24/7 | To do |
-| Placement comparison | The effect isn't identified, so risk × effect can't be ranked. Instead (#90 item 4, `experiments/placement.ipynb`): current speed cameras (LION-placed) sit at sites holding **5%** of predicted 2026 KSI, against **24%** for the same number of highest-risk **school-zone** sites (26% counting every site). School zones (1,320 ft of a K-12 school, VTL §1180-b) cover 73% of sites and 81% of predicted KSI (#97). 155 of the top 1,000 sites are in school zones with no camera within ¼ mi. Under *assumed* 10–30% KSI effects, 100 new cameras there would prevent about 6–17 KSI a year. Caveats: eligibility is approximate (school points, no exit-ramp rule, DOT's zone list isn't public); risk is measured with cameras in place | Done (in review) |
-| Equity report | Who gets cameras under each rule, using Census data (#34) for evaluation only, not as model features | To do |
+| Site × year table | LION intersection and mid-block sites, crash counts, year-matched road features, camera flags (`preprocessing/panel.py`, `eb_panel.py`), cached (#93) | Done |
+| Camera dates, locations, directions | `preprocessing/cameras.py` (#23), LION placement (#45), directions; see `preprocessing/CAMERAS.md` | Done |
+| KSI risk model | `NegativeBinomialModel`, top-k and calibration validation (midterm notebook) | Done |
+| EB baseline and effect | SPF (#75), expected counts (#77), effect: KSI θ 1.42 with a matching placebo (#79); injury θ 1.17 with a failed trend check (#80) | Done: failed checks, kept as the record of why the design changed |
+| Staggered comparison | Future camera sites as comparison (#87): injury placebo gate fails (pre-activation spike) | PR #91 |
+| Robustness | Vision Zero co-treatment (gate passes when dropped, θ 0.94), LION locations, catchments (#90) | PR #92 |
+| Gap checks, bound, bridge | Neighbor grouping, comparison-site spike, published estimates, naive → estimate bridge (#98) | PR #103 |
+| Approach-level effect | Enforced vs. other approaches at the same site (#99) | PR #104 |
+| Placement | Coverage (#94) and school-zone eligibility (#97) | PRs #94, #102 |
+| Figures and reproducibility | Report figures (#95); one download command, `REPRODUCE.md`, caching (#93, #101) | PRs #93, #95, #101 |
+| Validity table, README, status | #100 | This PR |
 
-**Outcomes (changed Dec 1):**
-- **Camera effect:** injury crashes are now the primary outcome (#80). KSI is secondary.
-  - Why: the 2019 KSI coding change raised KSI 18% in 2019 while injury crashes fell 5%. The comparison group did **not** cancel it.
-  - The KSI effect came out at θ = 1.42, with the same 1.39× excess in a placebo year before activation (#79).
-- **Risk model and siting:** stay on KSI.
-  - Siting uses benefit = KSI risk × (1 − injury CMF), assuming cameras cut KSI at least as much as injury crashes.
-  - Checks: KSI vs. injury θ by site type, and the stress test.
-- **Risk model features:** KSI history from 2019 onward, as before.
+**Merge order:** #91 → #92 → #93 → #94 → #95 → #101 → #102 → #103 → #104 → #100's PR. Then close #87, #90 and #97–#100.
 
-## Speed-camera data fixes (do these first)
-- **Activation rule (#23), in review:** `preprocessing/cameras.py` replaces the `archive/eric/` notebook (rebuild with `uv run python -m preprocessing.cameras`, about 10 minutes). Speed cameras are judged only on weeks the schedule allowed (no pre-2019 summers, no school holidays). 446 cameras running before the June 2016 data start are flagged `left_censored`: leave them out of before–after comparisons. 95 speed activations right after the July 2019 and August 2022 schedule changes get "medium" confidence. Tickets listed in two fiscal-year tables (1.9M) are counted once, and 1,017 locations with no sustained run and under 100 tickets (text typos) are dropped. The default threshold is **not** scaled by hours, because tickets per camera fall as hours grow (median 51 a week before 2019, 18 since 24/7). For stress tests, the file also has `activation_date_unadjusted` (no schedule), `activation_date_hours_scaled` and `first_ticket_date`; they move 32, 113 and 187 speed cameras to a different year.
-- **Locations (#45):** 603 speed-camera rows share coordinates with another row, and some block-style locations are geocoded to the wrong borough (e.g. "1 AV E 7 ST – E 14 ST" lands in Brooklyn). Add a borough-consistency check.
-- **Spillover:** speed cameras slow a whole corridor, so leave sites near a camera out of the comparison group (#27, #28).
+**Outcomes:**
+- **Camera effect:** injury crashes are the primary outcome. The 2019 KSI coding change makes KSI before–after comparisons spanning 2019 unusable (#79, #80). KSI is secondary.
+- **Risk model:** KSI, with KSI-based features from 2019 onward.
+- **Comparison buffer:** ¼ mi, settled Dec 3 (#100). #64's ticket rings bound spillover beyond ¼ mi at about 3%.
+
+## Things to ask DOT
+- **School zones:** how many of the 750 zones are in use, and the current zone list. We approximate eligibility with 1,320 ft of any K-12 school (#97).
+- **Lens orientation:** is the ticketed direction the way the camera faces (#99)?
+- **Per-approach speed data:** the only data that could show whether direction matters.
 
 ## Things to verify
-- **School zones:** we don't filter sites by school zone. A ¼-mile radius around schools covers most of the city, there's no public list of the 750 camera zones, and public school data is incomplete. Placement produces a ranked list that DOT screens for eligibility at the end. Still worth asking DOT how many of the 750 zones are in use and whether the cap changed after 2022, since that sets how many new cameras are realistic.
-- **Comparison radius (¼ mi) is provisional.** It matches #63, which gives no reason for it; ask Eric where it came from (possibly the school-zone ¼-mi rule, which is about siting, not spillover). Interim evidence is #64's ticket rings: about −5% out to 1,000 ft, −1.8% (n.s.) at 1,000–1,320 ft and about 0 beyond ¼ mi. That is tickets, not crashes, so #28's crash rings set the final value.
-- **Weekly camera-effect model:** README mentions one in `archive/eric/`, but it isn't on `main` or `eric-eda`. Ask Eric.
+- **Weekly camera-effect model:** the README mentions one in `archive/eric/`, but it isn't on `main` or `eric-eda`. Ask Eric.
 
-## Open decisions
-- Which layer holds the benefit calculation and the placement comparison?
 ## Data issues
 - **Crash cache column swap:** in our `crashes` table, `cross_street_name` holds house-number addresses and `off_street_name` holds cross streets. No code reads them yet; check `data/download.py` before anyone does.
 
@@ -70,4 +69,6 @@ Combine it with the other exposure proxies: LION road class and lanes, and Citi 
 - **Marginal effect** (a camera added next to a running one): needs the exposed-pool trend fixed, and selection dominates anyway (#87).
 - **Mid-block block-level check (#74):** mid-block sites can't carry an effect either way.
 - **311 complaints, MapPLUTO, equity report (#34), pedestrian-KSI robustness:** none changes the identification conclusion.
+- **Highway exit-ramp exclusion** (VTL §1180-b): not applied to school-zone eligibility (#97).
+- **#54 (KSI count recalibration):** the placement model, fit on 2022–25, predicts 2026 totals in line with recent observed KSI, so it isn't needed for coverage.
 - **Cyclist exposure (limitation):** not in NYC Walks, which covers pedestrian trips only. DOT bike counters were tested with no significant gain (#51, Jacob, branch `jacob-bicycle-feature`, not merged). Citi Bike wasn't tested: its coverage is uneven and expanded over the study period. Cyclists are about 16% of KSI.

@@ -5,9 +5,19 @@ A three-month Columbia data science capstone with **NYC DOT Town+Gown**, under *
 **Team 7:** Claire Gallagher, Eric Yi, Yihan Hu, Fei Xue, Jacob Boyar
 
 ## The problem
-NYC runs over 2,000 school-zone **speed cameras**. State law limits them to a fixed number of school zones (750 since July 2019), so every placement has to count. We aim to find the **site characteristics** (road geometry, foot traffic, environment) that make a camera **effective**, measured by comparing crashes before and after activation against sites without a camera yet. We then compare placement rules: does ranking sites by **risk × camera effect** beat simply placing cameras where crashes are highest? The results will help DOT place future cameras on evidence, with attention to how cameras are distributed across neighborhoods.
+NYC runs over 2,000 school-zone **speed cameras**. State law limits them to school speed zones (750 at a time since July 2019), so every placement has to count. DOT asked what makes a camera effective, and where and in which direction future cameras should go. We set out to measure each camera's effect on crashes against a pre-installation baseline, then compare placement rules on evidence.
 
-**Why speed cameras, not red light cameras (agreed with DOT, Nov 2026):** about 3,000 speed cameras switched on between 2017 and 2024, which gives before and after periods to estimate an effect. Only a few dozen red light cameras did. Red light cameras can still go through the placement comparison using an effect taken from the literature.
+## What we found
+1. **No detectable change in injury crashes at a first speed camera's own site.**
+   - The cleanest estimate is θ = 0.94 (0.76–1.15). That rules out reductions above about 24%, but it can't confirm or rule out the 12–14% reductions published elsewhere.
+   - KSI points down in every version (0.58–0.67) but is too imprecise to rely on.
+2. **Naive before–after numbers overstate the effect.** A naive comparison shows −24% at camera sites. Most of that drop happened at sites with no camera too. The rest is a crash spike before cameras arrive that fades on its own, at sites that often got other Vision Zero projects at the same time.
+3. **The enforced approach gets no extra benefit.** Crashes on the approach a camera tickets fell no more than on the other approaches at the same site. Crash data give no basis for choosing a camera's direction; that rests on per-approach speed data, which DOT holds.
+4. **Cameras sit at sites holding 5% of predicted KSI.** The same number of highest-risk sites inside school zones hold 24%. School zones cover 73% of sites, so the legal limit barely narrows the gap. 155 of the 1,000 highest-risk sites are in school zones with no camera within ¼ mi.
+
+Every analysis plan was fixed in a GitHub issue before it ran. Each caveat and the check behind it is in [`final-report/VALIDITY.md`](final-report/VALIDITY.md).
+
+**Why speed cameras, not red light cameras (agreed with DOT, Nov 2026):** about 3,000 speed cameras switched on between 2017 and 2024, which gives before and after periods to estimate an effect. Only a few dozen red light cameras did.
 
 We use **public data only**. DOT's internal camera data can't be released, so we reconstruct camera locations, activation dates and orientation from open data. DOT will cross-check any discrepancies we find.
 
@@ -28,38 +38,32 @@ data/ → preprocessing/ → model/ → validation/
 
 ### How the pieces fit
 ```
- DATA                       PREPROCESSING                MODELS                       EVALUATION
- crashes ──────────────┐
- LION roads ───────────┤
- NYC Walks pedestrians ┼──► site × year table ──┬──► A. Baseline ──────────────┐
- traffic counts ───────┘                        │    similar sites, no camera  │
-                                                │    (EB / future cam sites)   ├──► C. Camera effect
- speed camera tickets ─┐                        │                              │    by site type
- DOT schedule ─────────┴──► activation dates ───┤                              │    (before–after vs.
-                            + locations         │                              │     comparison sites)
-                                                ├──► comparison group ─────────┘            │
-                                                │                                           ▼
-                                                └──► B. KSI risk at candidates ──► D. Benefit = risk × effect
-                                                                                            │
-                                                                                            ▼
- Census / NTA ───────────────────────────────────────────────────────────────────► E. Placement rules
-                                                                                      + stress test
-                                                                                      + equity report
+ DATA                          PREPROCESSING                  ANALYSES                              RESULTS
+ crashes, vehicles (NYPD) ──┐
+ LION roads (year-matched) ─┼──► site × year table ──┬──► EB before–after (#79, #80) ───────────► ✗ failed checks
+ NYC Walks pedestrians ─────┘                        │    level correction worked; trend didn't      (why the design changed)
+                                                     │
+ camera tickets ─┐                                   ├──► staggered comparison (#87) ─────────────► camera effect + placebo gate
+ DOT schedule ───┴──► activation dates, locations, ──┤    vs. future camera sites                   + robustness (#90, #98)
+                      directions                     │                                              + bridge from naive before–after
+ Vision Zero projects ───────────────────────────────┤
+                                                     ├──► enforced vs. other approaches (#99) ────► does direction matter?
+                                                     │
+ K-12 schools (Facilities DB) ───────────────────────┴──► KSI risk model ─────────────────────────► placement coverage
+                                                                                                   + school-zone eligibility (#97)
 ```
-- **A. Baseline:** expected crashes at a camera site had it no camera. First built with Empirical Bayes: a model fit on sites with no speed camera within ¼ mi yet, combined with the site's own history. Then, because that comparison failed its checks, built from **future camera sites** observed before their own activation (a staggered comparison).
-- **B. Risk:** expected KSI at candidate sites (the KSI model below).
-- **C. Effect:** crashes after activation compared with A, by site type (intersections with high vs. low foot traffic; mid-block sites take the pooled effect).
-  - The outcome is **injury crashes**. KSI is secondary because of the 2019 coding change.
-  - Every analysis plan is fixed in its GitHub issue before it runs, with placebo checks for trends that were already under way before activation.
-- **D. Benefit:** KSI risk × (1 − camera effect), the KSI a camera is expected to prevent at each site without a camera. The injury effect is used unless KSI can be measured precisely enough on its own; the assumption is that cameras cut KSI at least as much as injury crashes.
-- **E. Placement:** compare uniform, most-dangerous-first, status quo and risk × effect. The stress test shrinks how much C varies by site type, and the equity report shows who gets cameras under each rule. Census data is used only here, not as a model feature. We don't filter sites by school zone: a ¼-mile radius around schools covers most of the city, and public school data is incomplete. The output is a ranked list that DOT screens for zone eligibility and the 750-zone cap.
+- **EB before–after (#79, #80):** the level correction for regression to the mean worked. The trend failed both times: the 2019 KSI coding change, then composition bias in the comparison pool. That's why the design changed.
+- **Staggered comparison (#87):** camera sites are compared with sites DOT chose for cameras later, observed before their own cameras. The placebo gate fails because of a pre-camera crash spike. It passes once sites with other Vision Zero projects are dropped (#90).
+- **Approaches (#99):** the enforced approach is compared with the other approaches at the same site, which cancels site-level confounds.
+- **Placement (#94, #97):** the standard KSI risk model, scored for 2026, against where current cameras sit, counting only sites within 1,320 ft of a school.
 
-Which layer holds D and E is still open. Decisions and results are recorded in [`model/EB_AND_SITING.md`](model/EB_AND_SITING.md); current work is in [`CURRENT_STATUS.md`](CURRENT_STATUS.md).
+Decisions and results are recorded in [`model/EB_AND_SITING.md`](model/EB_AND_SITING.md).
 
 ### Key documents
 | Document | What it covers |
 |---|---|
-| [`model/EB_AND_SITING.md`](model/EB_AND_SITING.md) | Method and decision record: comparison design, site types, outcome choice, siting rule |
+| [`final-report/VALIDITY.md`](final-report/VALIDITY.md) | Every caveat, sorted into tested / shapes the answer / can't test, with its evidence |
+| [`model/EB_AND_SITING.md`](model/EB_AND_SITING.md) | Method and decision record: comparison design, outcome choice, results, published estimates |
 | [`preprocessing/CAMERAS.md`](preprocessing/CAMERAS.md) | Exactly how camera locations and activation dates are inferred, field by field |
 | [`data/DATA_CHANGES.md`](data/DATA_CHANGES.md) | Changes in the open data (crash reporting, tickets, camera program) and the decisions they drove |
 | [`final-report/FIGURES.md`](final-report/FIGURES.md) | What the data can and can't answer; ranked report and poster figures |
@@ -89,6 +93,8 @@ Optional: copy `.env.example` to `.env` and add your own free Socrata app token 
 | [Motor Vehicle Collisions – Vehicles](https://data.cityofnewyork.us/Public-Safety/Motor-Vehicle-Collisions-Vehicles/bm4k-52h4) | `bm4k-52h4` |
 | [LION street network](https://www.nyc.gov/content/planning/pages/resources/datasets/lion): sites from release **26c**; road features year-matched (16d–25d, via `data.download.download_lion`) | `2v4z-66xt` |
 | [Automated Traffic Volume Counts](https://data.cityofnewyork.us/Transportation/Automated-Traffic-Volume-Counts/7ym2-wayt) | `7ym2-wayt` |
+| DOT Vision Zero View layers: street improvement projects, leading pedestrian intervals, speed humps, turn calming, enhanced and raised crossings (co-treatment check) | see `data.download.VISION_ZERO_DATASETS` |
+| [Facilities Database](https://data.cityofnewyork.us/d/ji82-xba5) (DCP): K-12 schools, for school-zone eligibility | `ji82-xba5` |
 | [MapPLUTO](https://data.cityofnewyork.us/City-Government/Primary-Land-Use-Tax-Lot-Output-Map-MapPLUTO-/f888-ni5f) | `f888-ni5f` |
 | [DOF Parking Violation Codes](https://data.cityofnewyork.us/Transportation/DOF-Parking-Violation-Codes/ncbg-6agr) | `ncbg-6agr` |
 | Parking Violations Issued (one dataset per fiscal year), e.g. [FY2027](https://data.cityofnewyork.us/City-Government/Parking-Violations-Issued-Fiscal-Year-2027/pvqr-7yc4) | `pvqr-7yc4` |
@@ -107,7 +113,7 @@ Every KSI model uses the defaults in `preprocessing/config.py` and `validation/v
 
 **Known limitations**
 - **LION version:** road features are year-matched, but site locations still come from 26c, and a single release per year can't show changes within that year. Using the 26c snapshot instead overstated protected bike lanes by about a third and pushed their estimated risk from 1.00 up to 1.10.
-- **Speed camera locations:** the pipeline uses ArcGIS geocodes of each camera's ticket text ("street @ cross street"), so most mid-block cameras land on intersection sites. Placing cameras on LION instead would change the site for about a third of camera records (see [`preprocessing/CAMERAS.md`](preprocessing/CAMERAS.md), #45).
+- **Speed camera locations:** the default is ArcGIS geocodes of each camera's ticket text ("street @ cross street"), so most mid-block cameras land on intersection sites. LION-placed locations (`camera_locations.lion_located_activations`, #45) change the camera-effect verdicts nowhere (#90) and are the primary locations for placement (#94). See [`preprocessing/CAMERAS.md`](preprocessing/CAMERAS.md).
 
 The weekly camera-effect model (`archive/eric/`), the STGCN graph model (`jacob-branch`) and the ticket trends (Yihan's notebook, PR #15) answer different questions and don't follow these defaults.
 
