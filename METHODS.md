@@ -1,6 +1,6 @@
 # Methods
 
-How the analysis works, step by step, in the order of the pipeline diagram (`final-report/figures/f01_pipeline.png`). Every number comes from the notebooks named in each section. Caveats and the checks behind them are in [`final-report/VALIDITY.md`](final-report/VALIDITY.md).
+How the analysis works, step by step, in the order of the pipeline diagram (`final-report/figures/f01_pipeline.png`). Where each step lives in the code is in `final-report/figures/f01b_repo_layout.png`. Every number comes from the notebooks named in each section. Caveats and the checks behind them are in [`final-report/VALIDITY.md`](final-report/VALIDITY.md).
 
 ## 1. Data
 All inputs are public:

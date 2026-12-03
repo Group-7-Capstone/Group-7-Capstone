@@ -11,6 +11,7 @@ All files are in `final-report/figures/`, numbered in the order the report tells
 | File | What it shows / the decision it supports | Built in |
 |---|---|---|
 | `f01_pipeline.png` (+ `.svg`) | Five analyses built on one site × year table and one camera table. The dashed first design failed its checks and led to the comparison with sites that got cameras later | [`figures.ipynb`](figures.ipynb) |
+| `f01b_repo_layout.png` (+ `.svg`) | For the methods section: what each folder of the code does, from raw data to notebooks, with no results | [`figures.ipynb`](figures.ipynb) |
 | `f02_cameras_over_time.png` | Speed cameras grew about fivefold; red light cameras only expanded in 2026. Why we study speed cameras | [`eda.ipynb`](eda.ipynb) |
 | `f03_rollout_timeline.png` | Most cameras switched on in 2019–21, alongside schedule changes, the 2019 KSI coding change, COVID and the 2024 NYPD location change. Why the design is staggered and which years are tricky | [`figures.ipynb`](figures.ipynb) |
 | `f04_risk_factors.png` | Future KSI follows past crash *volume* and intersections, not past KSI. This is why crash volume drives the risk model | [`ksi_model.ipynb`](../midterm-report/ksi_model.ipynb) |
