@@ -23,7 +23,8 @@ Because the effect isn't identified, risk × effect siting (Nguyen 2026) can't b
 | Approach-level effect | Enforced vs. other approaches at the same site (#99) | PR #104 |
 | Placement | Coverage (#94) and school-zone eligibility (#97) | PRs #94, #102 |
 | Figures and reproducibility | Report figures (#95); one download command, `REPRODUCE.md`, caching (#93, #101) | PRs #93, #95, #101 |
-| Validity table, README, status | #100 | This PR |
+| Validity table, README, status | #100 | Done |
+| Ticket drop-off | First-year ticket decline per speed camera, reproducing Yihan's #58 on the shared pipeline: median −34%, 81% decline | This PR |
 
 **Merge order:** #91 → #92 → #93 → #94 → #95 → #101 → #102 → #103 → #104 → #100's PR. Then close #87, #90 and #97–#100.
 

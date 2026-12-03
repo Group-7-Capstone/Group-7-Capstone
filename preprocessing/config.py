@@ -174,6 +174,24 @@ class RoadwayConfig:
 
 
 @dataclass(frozen=True)
+class TicketDropoffConfig:
+    """First-year ticket drop-off at speed cameras (#58). Definitions follow Yihan's
+    #58 review (yihan/pipeline-integration, issue58-review/README.md); clustering and
+    the A/B split are dropped, so every eligible camera can serve as a reference."""
+
+    # A camera's week counts toward the citywide reference once it has run this long.
+    established_weeks: int = 52
+    # A calendar week needs this many reference cameras to be corrected.
+    minimum_references: int = 20
+    horizon_weeks: int = 52
+    # Decline compares the mean of weeks 1-13 with weeks 40-52 ...
+    window_weeks: int = 13
+    # ... each needing at least this many corrected weeks.
+    minimum_window_weeks: int = 8
+    activation_confidences: tuple[str, ...] = ("high", "medium")
+
+
+@dataclass(frozen=True)
 class StaggeredConfig:
     """Windows for the staggered comparison with not-yet-treated camera sites (#87).
 
