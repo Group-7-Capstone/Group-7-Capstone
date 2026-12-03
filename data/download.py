@@ -257,3 +257,25 @@ def download_traffic_counts(force: bool = False) -> int:
     return fetch_soda(
         TRAFFIC_COUNTS_ID, "traffic_counts", TRAFFIC_COUNTS_WHERE, force=force
     )
+
+
+# DOT Vision Zero View layers with a date and a location (NYC Open Data), for the
+# co-treatment check (#90). Table name -> dataset ID. All rows are pulled.
+VISION_ZERO_DATASETS = {
+    "vz_sip_intersections": "shr7-eqdc",  # Street Improvement Projects, intersections
+    "vz_sip_corridors": "if4c-w48d",  # Street Improvement Projects, corridors
+    "vz_lpi_signals": "xc4v-ntf4",  # Leading Pedestrian Interval signals
+    "vz_speed_humps": "jknp-skuy",
+    "vz_turn_calming": "sm2x-35i7",  # Turn traffic calming
+    "vz_enhanced_crossings": "6ax4-q5k4",
+    "vz_raised_crosswalks": "uh2s-ftgh",
+}
+VISION_ZERO_WHERE = ":id IS NOT NULL"  # every row; layers differ in geometry columns
+
+
+def download_vision_zero(force: bool = False) -> dict[str, int]:
+    """Pull every `VISION_ZERO_DATASETS` table; returns row counts by table."""
+    return {
+        table: fetch_soda(dataset_id, table, VISION_ZERO_WHERE, force=force)
+        for table, dataset_id in VISION_ZERO_DATASETS.items()
+    }

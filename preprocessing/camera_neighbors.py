@@ -172,11 +172,16 @@ def neighbor_status(
 
 def load_camera_neighbors(
     config: CameraNeighborConfig | None = None,
+    activations: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Speed cameras with neighbor columns, and the camera-neighbor pairs."""
+    """Speed cameras with neighbor columns, and the camera-neighbor pairs.
+
+    `activations` defaults to `camera_activation_dates`; pass
+    `camera_locations.lion_located_activations(...)` to use LION-placed coordinates.
+    """
     config = config or CameraNeighborConfig()
-    cameras = merge_camera_locations(
-        read_camera_data("camera_activation_dates"), config
-    )
+    if activations is None:
+        activations = read_camera_data("camera_activation_dates")
+    cameras = merge_camera_locations(activations, config)
     pairs = neighbor_pairs(cameras, config)
     return neighbor_status(cameras, pairs, config), pairs

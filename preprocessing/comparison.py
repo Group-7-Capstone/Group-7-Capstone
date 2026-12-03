@@ -140,7 +140,7 @@ def treated_sites(
     `camera_radius_ft` (as `assign_cameras`); unmatched cameras are dropped (logged).
 
     A site with several cameras takes its earliest activation, that camera's
-    `neighbor_status`, the latest `last_ticket_date`, and is `left_censored` if any
+    `neighbor_status` and point (`camera_x`, `camera_y`), the latest `last_ticket_date`, and is `left_censored` if any
     camera is. Windows exclude the activation year itself:
     - `before_years`: `first_year` to activation - 1.
     - `after_years`: activation + 1 to the earlier of `last_year` and the year of
@@ -154,6 +154,8 @@ def treated_sites(
     out = cams.groupby("site_id").agg(
         activation_date=("activation_date", "first"),
         neighbor_status=("neighbor_status", "first"),
+        camera_x=("x", "first"),
+        camera_y=("y", "first"),
         last_ticket_date=("last_ticket_date", "max"),
         left_censored=("left_censored", "any"),
         n_cameras=("camera_id", "size"),
@@ -229,3 +231,35 @@ def stacked_cohorts(
             f"{after.start}-{after.stop - 1}",
         )
     return pd.concat(parts, ignore_index=True)
+
+
+def catchment_rows(
+    rows: pd.DataFrame, treated: pd.DataFrame, radius_ft: float, y_cols: list[str]
+) -> pd.DataFrame:
+    """Camera-site rows with `y_cols` replaced by the sum over every site whose centroid
+    lies within `radius_ft` of the site's camera point (`treated.camera_x/_y`).
+
+    Makes small location errors, in camera geocodes or in where NYPD places a crash,
+    stop deciding which crashes count (#90 item 3b). Other columns keep the camera
+    site's own values. Adds `catchment_sites`, the number of sites summed.
+    """
+    centroids = rows.drop_duplicates("site_id")[["site_id", "x", "y"]]
+    tree = cKDTree(centroids[["x", "y"]].to_numpy())
+    hits = tree.query_ball_point(treated[["camera_x", "camera_y"]].to_numpy(), radius_ft)
+    members = pd.DataFrame(
+        [(cam, int(centroids["site_id"].iat[j])) for cam, js in zip(treated["site_id"], hits)
+         for j in js],
+        columns=["camera_site", "site_id"],
+    )
+    summed = (
+        rows[["site_id", "year", *y_cols]].merge(members, on="site_id")
+        .groupby(["camera_site", "year"])[y_cols].sum()
+    )
+    size = members.groupby("camera_site").size().rename("catchment_sites")
+    own = rows[rows["site_id"].isin(treated["site_id"])].drop(columns=y_cols)
+    out = own.merge(summed, left_on=["site_id", "year"], right_index=True, how="left")
+    out[y_cols] = out[y_cols].fillna(0)
+    out["catchment_sites"] = out["site_id"].map(size).fillna(0).astype(int)
+    log.info("catchment_rows: %d camera sites; median %d sites within %.0f ft",
+             out["site_id"].nunique(), size.median() if len(size) else 0, radius_ft)
+    return out
