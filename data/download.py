@@ -23,6 +23,7 @@ from tqdm import tqdm
 from urllib3.util.retry import Retry
 
 from data.base import (
+    LION_DIR,
     NYCWALKS_DIR,
     PROVENANCE_TABLE,
     get_connection,
@@ -219,6 +220,31 @@ def _log_provenance(table_name: str, dataset_id: str, query: str) -> None:
         con.close()
 
 
+# The LION release that defines sites (`data.reader.LION_PATH`); the other releases
+# give year-matched road features and must cover `RoadwayConfig.release_by_year` and
+# `early_release_by_year` (checked in tests/test_download.py).
+SITES_LION_RELEASE = "26c"
+LION_RELEASES = ("16d", "17d", "18d", "19d", "20d", "21d", "22c", "23d", "24d", "25d")
+
+
+def download_lion_sites(force: bool = False) -> None:
+    """Download `SITES_LION_RELEASE` and put its geodatabase at `LION_DIR/lion.gdb`.
+
+    Kept unless `force=True`, so a copy downloaded by hand is left alone. Logs the
+    URL in `_provenance` as table `lion_sites`.
+    """
+    target = LION_DIR / "lion.gdb"
+    if target.exists() and not force:
+        return
+    staging = LION_DIR / f"_{SITES_LION_RELEASE}_staging"
+    url = LION_URL.format(release=SITES_LION_RELEASE)
+    _download_zip(url, staging)
+    shutil.rmtree(target, ignore_errors=True)
+    shutil.move(str(staging / "lion" / "lion.gdb"), str(target))
+    shutil.rmtree(staging, ignore_errors=True)
+    _log_provenance("lion_sites", "DCP LION", url)
+
+
 def download_lion(release: str, force: bool = False) -> None:
     """Download and unzip a DCP LION release (e.g. "22c") into `lion_release_dir`.
 
@@ -243,6 +269,51 @@ def download_nycwalks(force: bool = False) -> None:
         return
     _download_zip(NYCWALKS_URL, NYCWALKS_DIR)
     _log_provenance("nycwalks", NYCWALKS_SOURCE, NYCWALKS_URL)
+
+
+# NYPD Motor Vehicle Collisions, joined on `collision_id`. Table name -> dataset ID.
+CRASH_DATASETS = {
+    "crashes": "h9gi-nx95",
+    "vehicles": "bm4k-52h4",
+    "persons": "f55k-p6yu",  # ~5M rows, the slowest of the three
+}
+# Electronic reporting (FORMS) began in March 2016; we start on Jan 1, 2017.
+CRASH_WHERE = "crash_date >= '2017-01-01T00:00:00'"
+
+
+def download_crashes(force: bool = False) -> dict[str, int]:
+    """Pull every `CRASH_DATASETS` table from 2017 on; returns row counts by table."""
+    return {
+        table: fetch_soda(dataset_id, table, CRASH_WHERE, force=force)
+        for table, dataset_id in CRASH_DATASETS.items()
+    }
+
+
+# DOF Parking Violations Issued, one dataset per fiscal year. Table name -> dataset ID.
+TICKET_DATASETS = {
+    "tickets_fy2017": "2bnn-yakx",
+    "tickets_fy2018": "a5td-mswe",
+    "tickets_fy2019": "faiq-9dfq",
+    "tickets_fy2020": "p7t3-5i9s",
+    "tickets_fy2021": "kvfd-bves",
+    "tickets_fy2022": "7mxj-7a6y",
+    "tickets_fy2023": "869v-vr48",
+    "tickets_fy2024": "8zf9-spf8",
+    "tickets_fy2025": "m5vz-tzqv",
+    "tickets_fy2026": "9mwx-gamw",
+    "tickets_fy2027": "pvqr-7yc4",
+}
+# Camera violations only (codes from `ncbg-6agr`): 7 red light, 36 school-zone speed.
+# Each year is tens of millions of rows unfiltered, so never pull a full year.
+TICKET_WHERE = "violation_code IN (7, 36)"
+
+
+def download_tickets(force: bool = False) -> dict[str, int]:
+    """Pull camera tickets for every `TICKET_DATASETS` fiscal year; returns row counts."""
+    return {
+        table: fetch_soda(dataset_id, table, TICKET_WHERE, force=force)
+        for table, dataset_id in TICKET_DATASETS.items()
+    }
 
 
 # DOT Automated Traffic Volume Counts: 15-minute vehicle counts by direction on LION
@@ -279,3 +350,29 @@ def download_vision_zero(force: bool = False) -> dict[str, int]:
         table: fetch_soda(dataset_id, table, VISION_ZERO_WHERE, force=force)
         for table, dataset_id in VISION_ZERO_DATASETS.items()
     }
+
+
+def download_all(force: bool = False) -> None:
+    """Pull every raw dataset the pipeline reads, skipping anything already cached.
+
+    Run as `uv run python -m data.download`. A first run takes a few hours (camera
+    tickets are most of it) and about 3.5 GB of disk; see REPRODUCE.md.
+    """
+    steps = [
+        ("crashes, vehicles, persons", download_crashes),
+        ("camera tickets FY2017-27", download_tickets),
+        (f"LION {SITES_LION_RELEASE} (sites)", download_lion_sites),
+        ("LION releases " + ", ".join(LION_RELEASES), lambda force: [
+            download_lion(release, force=force) for release in LION_RELEASES]),
+        ("NYC Walks", download_nycwalks),
+        ("traffic counts", download_traffic_counts),
+        ("Vision Zero layers", download_vision_zero),
+    ]
+    for i, (name, step) in enumerate(steps, 1):
+        print(f"[{i}/{len(steps)}] {name}", flush=True)
+        step(force=force)
+    print("Done. Raw data is in data/raw, data/lion and data/nycwalks.")
+
+
+if __name__ == "__main__":
+    download_all()

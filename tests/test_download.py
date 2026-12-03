@@ -4,6 +4,7 @@ import io
 import zipfile
 
 import duckdb
+import pytest
 
 from data import download
 from data.download import _fetch_pages
@@ -147,3 +148,45 @@ def test_download_traffic_counts_pulls_the_whole_dataset(monkeypatch):
     )
     assert download.download_traffic_counts() == 7
     assert calls == [("7ym2-wayt", "traffic_counts", "yr >= 2000")]
+
+
+def test_lion_releases_cover_every_release_the_config_reads():
+    from preprocessing.config import RoadwayConfig
+
+    cfg = RoadwayConfig()
+    used = {r for _, r in cfg.release_by_year + cfg.early_release_by_year}
+    assert used <= set(download.LION_RELEASES)
+
+
+def test_download_crashes_and_tickets_use_the_logged_queries(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        download, "fetch_soda", lambda *args, **kwargs: calls.append(args) or 1
+    )
+    download.download_crashes()
+    download.download_tickets()
+    assert ("h9gi-nx95", "crashes", "crash_date >= '2017-01-01T00:00:00'") in calls
+    assert ("pvqr-7yc4", "tickets_fy2027", "violation_code IN (7, 36)") in calls
+    assert len(calls) == 3 + 11
+
+
+def test_download_lion_sites_keeps_an_existing_copy(tmp_path, monkeypatch):
+    (tmp_path / "lion.gdb").mkdir()
+    monkeypatch.setattr(download, "LION_DIR", tmp_path)
+    monkeypatch.setattr(
+        download, "_download_zip", lambda *a: pytest.fail("should not download")
+    )
+    download.download_lion_sites()
+
+
+def test_download_all_runs_every_step_in_order(monkeypatch):
+    called = []
+    for name in ["download_crashes", "download_tickets", "download_lion_sites",
+                 "download_nycwalks", "download_traffic_counts", "download_vision_zero"]:
+        monkeypatch.setattr(download, name, lambda force, n=name: called.append(n))
+    monkeypatch.setattr(download, "download_lion", lambda r, force: called.append(r))
+    download.download_all()
+    assert called[:3] == ["download_crashes", "download_tickets", "download_lion_sites"]
+    assert called[3:13] == list(download.LION_RELEASES)
+    assert called[13:] == ["download_nycwalks", "download_traffic_counts",
+                           "download_vision_zero"]
