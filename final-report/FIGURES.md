@@ -9,7 +9,7 @@ The figures should only support claims the data can carry. Updated Dec 2 with th
 | Question | Can the data answer it? | What we found |
 |---|---|---|
 | Does a camera change crashes **at one site**? | **No** | About 0.07 KSI and about 1 injury crash per camera site per year. A single site's before/after is noise. |
-| Do first speed cameras reduce **injury crashes**? | **Not detectably** | The staggered comparison's pre-trend check fails (#87). In the subset that passes it (no other Vision Zero project nearby, #90), θ = 0.94 (0.76–1.15): reductions above about 24% are ruled out. DOT's own 2024 estimate (about 13–14% fewer) is inside that interval (#98). |
+| Do first speed cameras reduce **injury crashes**? | **Not detectably** | The staggered comparison's pre-trend check fails (#87). In the subset that passes it (no other Vision Zero project nearby, #90), θ = 0.94 (0.76–1.15): reductions above about 24% are ruled out. The published 12–14% reductions (Gao et al. 2025; NYC DOT 2024; Chicago, UIC 2022) are inside that interval (#98). |
 | …**KSI** specifically? | **Suggestive only** | θ ≈ 0.6–0.7 in every version, but about ±47% in the main analysis. Not used for siting. |
 | Do before–after numbers at camera sites overstate the effect? | **Yes** | A naive before–after shows −24%, most of which also happened at sites with no camera (#98). Cameras also go where crashes just spiked, and 44% of first-camera sites got another Vision Zero project at the same time. |
 | Does camera or crash geocoding drive the results? | **No** | LION locations and 300 ft catchments change no verdict (#90). |

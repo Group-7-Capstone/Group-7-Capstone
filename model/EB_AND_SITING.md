@@ -65,19 +65,24 @@ A site with a long or busy record (large μ·n) leans on its own count. A quiet 
   - KSI: θ = 0.67 (0.43–0.98), about ±47%, which misses the ±25% siting bar.
 - **Conclusion across #79, #80 and #87:** the effect of a first speed camera can't be identified with public data. **Raw before–after numbers at camera sites overstate camera effects**: most of a naive −24% also happened at sites with no camera (#98 bridge), and DOT places cameras after crash spikes that fade on their own. No estimated θ is used for siting. Last robustness checks: #90.
 
-**What the result rules out, and how it compares with DOT's own number (#98).**
+**What the result rules out, and how it compares with the midterm's sources (#98).**
 - **The bound.** The cleanest estimate, injury θ = 0.94 (0.76–1.15) on sites with no other Vision Zero project nearby (#90), **rules out injury reductions larger than about 24% and increases larger than about 15%** at a first speed camera's site. That is the headline form of "no detectable effect".
-- **DOT's estimate** (*New York City Automated Speed Enforcement Program: 2024 Report*, p. 20; the source of the midterm report's "14%"):
-  - **What it measured:** cameras installed in 2022, injuries and fatalities from 6am to 10pm, 2021 vs. 2023.
-  - **Camera corridors:** within ¼ mi of the camera, down 3%.
-  - **Control corridors:** the same corridor more than ¼ mi from any camera, up 11%.
-  - **The 14%:** DOT reports it as "14% fewer injuries and fatalities than control locations". It is the gap between the two changes; as a ratio it is 0.87, about 13% fewer.
-- **How it compares.**
-  - DOT's design corrects for the citywide trend, like our bridge's steps 2–3 (0.92 and 0.89). It doesn't correct for regression to the mean or co-treatment, uses one year on each side, and gives no interval.
-  - Its 0.87 sits inside our interval, so **our data neither confirm nor rule out DOT's estimate.** Effects that size are below what public crash data can detect at a camera's own site.
+- **Published estimates (all cited in the midterm report):**
+
+| Source | Design | Outcome | Estimate | Controls for |
+|---|---|---|---|---|
+| Gao et al. (2025), NYC: the midterm's "longitudinal study … 14%" | Survival analysis (SARE) at about 600 cameras installed in 2019; before = Jan 2019 to installation, after = installation to the March 2020 COVID shutdown; **no comparison sites** | All crashes in camera hours | CMF 0.867 (95% credible interval 0.842–0.895), 14% fewer | Site differences (random effect). **Not** the citywide trend or regression to the mean |
+| NYC DOT (2024), p. 20 | Cameras installed in 2022, 2021 vs. 2023; corridor within ¼ mi vs. the same corridor more than ¼ mi away | Injuries and fatalities, 6am–10pm | Camera corridors −3%, control corridors +11%; reported as "14% fewer", 0.87 as a ratio; no interval | Citywide trend. Not regression to the mean or co-treatment |
+| Sutton & Tilahun (2022), Chicago (UIC) | Empirical Bayes at 101 speed-camera locations; before 2010–12, after 2015–17; within 250 m | Injury and fatal crashes | −12% overall; fatal and severe −15% | Regression to the mean (EB) |
+
+- **How they compare.**
+  - All three sit inside our interval (0.76–1.15), so **our data neither confirm nor rule them out.** Effects of 12–14% are below what public crash data can detect at a camera's own site.
+  - The two NYC estimates don't adjust for what our bridge shows matters most. Gao et al. has no comparison sites, so a citywide decline counts as camera effect (our naive step: −24%). DOT adjusts for trend but not for the pre-camera spike.
+  - Chicago's EB estimate is the closest in method to ours. It finds about 70% of sites improved, and "little relationship between the number of tickets issued and the safety impact of cameras". That bears on using ticket volume as a measure of camera success (#99).
+  - The reviews summarized in Gao et al. report wider ranges near camera sites. The Cochrane review (Wilson et al., 2010) gives 8%–50% fewer injury crashes, mostly from naive or trend-only before–after studies. Reductions above about 24% are not consistent with our NYC result.
   - DOT's control corridors use the same ¼ mi as our comparison buffer (#64, #100).
-- **Wording for the final report:** the midterm called this "a longitudinal study of fixed speed camera locations in NYC [that] found a 14% reduction in crash volume". It is DOT's 2024 program report, it measures injuries and fatalities rather than crash volume, and it compares 2021 with 2023.
-- **Other midterm sources:** the UIC Chicago study and the article at doi:10.1016/j.trip.2025.101373 couldn't be read from public links (blocked or paywalled), so neither is used for a number here.
+- **Wording for the final report:** the midterm's "longitudinal study of fixed speed camera locations in NYC [that] found a 14% reduction in crash volume" is Gao et al. (2025). It measures all crashes and has no comparison sites. DOT's 2024 report separately gives "14% fewer injuries and fatalities" against control corridors. The two are different studies that happen to land on the same number.
+- **A note on Gao et al.'s dates:** the paper gives the after-period end as "March 22, 2022" but names the "NYS on PAUSE" order, which took effect on March 22, 2020. We read it as 2020.
 
 ## Who is compared with whom
 
@@ -175,6 +180,8 @@ The **stress test** shrinks the differences between type CMFs step by step towar
 - **Later robustness checks:** injury crashes, and pedestrian KSI with foot traffic as its natural exposure. KSI mixes pedestrians, cyclists and vehicle occupants, and foot traffic is exposure only for pedestrians. The earlier convergence failure on these outcomes may be fixed by `start_alpha` (#76).
 
 ## References
+- Gao, J., Yang, D., Xu, C., Ozbay, K., Sharma, S. (2025). "Assessing the impact of fixed speed cameras on speeding behavior and crashes: A longitudinal study in New York City." *Transportation Research Interdisciplinary Perspectives* 30, 101373. doi:10.1016/j.trip.2025.101373.
+- Sutton, S., Tilahun, N. (2022). *Red-Light and Speed Cameras: Analyzing the Equity and Efficacy of Chicago's Automated Camera Enforcement Program*, executive summary. University of Illinois Chicago, report to the City of Chicago.
 - NYC DOT (2024). *New York City Automated Speed Enforcement Program: 2024 Report.* https://www.nyc.gov/html/dot/downloads/pdf/speed-camera-report.pdf. The injury comparison for 2022 cameras (p. 20).
 - Hauer, E. (1997). *Observational Before–After Studies in Road Safety.* Pergamon. The EB before–after method.
 - Nguyen (2026). "Learning to allocate automated speed enforcement." *Case Studies on Transport Policy.* Source of the risk × effect placement comparison and stress test.
