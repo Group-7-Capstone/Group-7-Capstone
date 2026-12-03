@@ -15,6 +15,8 @@ NYC runs over 2,000 school-zone **speed cameras**. State law limits them to scho
 3. **The enforced approach gets no extra benefit.** Crashes on the approach a camera tickets fell no more than on the other approaches at the same site. Crash data give no basis for choosing a camera's direction; that rests on per-approach speed data, which DOT holds.
 4. **Cameras sit at sites holding 5% of predicted KSI.** The same number of highest-risk sites inside school zones hold 24%. School zones cover 73% of sites, so the legal limit barely narrows the gap. 155 of the 1,000 highest-risk sites are in school zones with no camera within ¼ mi.
 
+5. **Cameras do change ticketed behavior.** At the median speed camera, tickets per enforced hour fall 34% over its first year, after removing citywide shocks, and 81% of cameras decline (#58, from Yihan's analysis). The behavior change is real. Whether it reaches crashes, at a size public data can detect, isn't shown.
+
 Every analysis plan was fixed in a GitHub issue before it ran. Each caveat and the check behind it is in [`final-report/VALIDITY.md`](final-report/VALIDITY.md).
 
 **Why speed cameras, not red light cameras (agreed with DOT, Nov 2026):** about 3,000 speed cameras switched on between 2017 and 2024, which gives before and after periods to estimate an effect. Only a few dozen red light cameras did.

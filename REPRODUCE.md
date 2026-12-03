@@ -53,6 +53,7 @@ Runtimes below were measured on a Windows laptop with both tables already cached
 | 1 | `experiments/did_first_camera.ipynb` | Camera effect, staggered comparison (#87) | Camera-effect panel | under 1 min |
 | 2 | `experiments/did_robustness.ipynb` | Robustness: Vision Zero co-treatment, LION camera locations, catchments (#90) | Camera-effect panel; Vision Zero (downloads if missing) | about 7 min |
 | 2b | `experiments/approach_effect.ipynb` | Does the camera's direction matter? Enforced vs. other approaches (#99) | Camera-effect panel; builds and caches crash counts by approach on first run | about 5 min |
+| 2c | `experiments/ticket_dropoff.ipynb` | First-year drop-off in speed-camera tickets (#58) | Ticket tables; builds and caches weekly counts on first run | about 10 min first, under 1 min after |
 | 3 | `experiments/placement.ipynb` | Where cameras sit relative to KSI risk, and school-zone eligibility (#90, #97) | Risk panel; schools (downloads if missing) | about 4 min |
 | 4 | `final-report/figures.ipynb` | Report and poster figures | **Notebooks 1–3 first** (it copies their charts) | under 1 min |
 | 5 | `final-report/eda.ipynb` | Camera rollout and ticket EDA | Camera files only | under 1 min |

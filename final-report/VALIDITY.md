@@ -10,6 +10,8 @@ Every caveat raised in #79, #80, #87, #90 and #97–#99, sorted by what it does 
 
 **The result these rows qualify:** first speed cameras show no detectable change in injury crashes at their own site. The cleanest estimate is θ = 0.94 (0.76–1.15), which rules out reductions above about 24%. KSI points down (0.58–0.67 in every version) but is too imprecise to rely on. Cameras sit at sites holding 5% of predicted KSI, against 24% for the same number of highest-risk school-zone sites.
 
+**Supporting evidence (behavior, #58):** at the median speed camera, tickets per enforced hour fall 34% between weeks 1–13 and weeks 40–52, after correcting for enforced hours and citywide shocks. 81% of 2,167 cameras decline, and the result holds across reference definitions (33.7%–34.5%). This reproduces Yihan's #58 analysis on the shared pipeline (`experiments/ticket_dropoff.ipynb`). Cameras change behavior on the approach they enforce, even where the crash effect isn't detectable.
+
 ## Tier 1: tested, doesn't change the answer
 
 | Threat | Check | Result | Source |
