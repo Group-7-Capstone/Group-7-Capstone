@@ -16,8 +16,8 @@ One question per notebook. Each imports layer code and saves charts and tables t
 - `pedestrian_exposure.ipynb`: does NYC Walks foot traffic help? Yes, kept.
 - `traffic_exposure.ipynb`: do DOT traffic counts help? No, they cover too few sites.
 
-**Design history: the first design we tried (Empirical Bayes)**
-- `eb_group_sizing.ipynb`: sizes of the comparison pool, cohorts and site types.
-- `eb_spf.ipynb`: the safety performance function and its checks.
-- `eb_expected.ipynb`: expected KSI and the camera effect; fails its pre-camera check.
-- `eb_injury.ipynb`: the same for injury crashes; the trend check fails.
+**Design history: the first design we tried (Empirical Bayes), in `design_history/`**
+- `design_history/eb_group_sizing.ipynb`: sizes of the comparison pool, cohorts and site types.
+- `design_history/eb_spf.ipynb`: the safety performance function and its checks.
+- `design_history/eb_expected.ipynb`: expected KSI and the camera effect; fails its pre-camera check.
+- `design_history/eb_injury.ipynb`: the same for injury crashes; the trend check fails.

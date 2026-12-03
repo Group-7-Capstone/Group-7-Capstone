@@ -63,10 +63,10 @@ Runtimes below were measured on a Windows laptop with both tables already cached
 ### Design history: the first design we tried (Empirical Bayes)
 | # | Notebook | Answers | Needs | Runtime |
 |---|---|---|---|---|
-| 10 | `experiments/eb_group_sizing.ipynb` | Group sizes and site types, counts only | Raw data | about 1.5 min |
-| 11 | `experiments/eb_spf.ipynb` | The safety performance function | Camera-effect panel | about 13 min |
-| 12 | `experiments/eb_expected.ipynb` | KSI expected counts and effect; fails its pre-camera check | Camera-effect panel | about 3 min |
-| 13 | `experiments/eb_injury.ipynb` | Injury effect; the trend check fails | Camera-effect panel | about 4 min |
+| 10 | `experiments/design_history/eb_group_sizing.ipynb` | Group sizes and site types, counts only | Raw data | about 1.5 min |
+| 11 | `experiments/design_history/eb_spf.ipynb` | The safety performance function | Camera-effect panel | about 13 min |
+| 12 | `experiments/design_history/eb_expected.ipynb` | KSI expected counts and effect; fails its pre-camera check | Camera-effect panel | about 3 min |
+| 13 | `experiments/design_history/eb_injury.ipynb` | Injury effect; the trend check fails | Camera-effect panel | about 4 min |
 
 ### Risk-model experiments
 | # | Notebook | Answers | Needs | Runtime |
