@@ -12,7 +12,7 @@ Every transformation from raw data to model-ready tables (rules in `AGENTS.md`).
 | `pedestrians.py` | Foot traffic from NYC Walks |
 | `traffic.py` | Counted vehicle traffic (tested, not used: covers 4.5% of sites) |
 | `panel.py` | Site × year table for the KSI risk model; camera-to-site assignment |
-| `eb_panel.py` | Site × year table for the camera-effect analyses (every year, no crash-history features) |
+| `site_years.py` | Site × year table for the camera-effect analyses (every year, no crash-history features) |
 | `cameras.py` | Camera activation dates from tickets, schedule-aware |
 | `camera_locations.py` | Place cameras on LION from their own location text |
 | `camera_directions.py` | Which approach each camera enforces |

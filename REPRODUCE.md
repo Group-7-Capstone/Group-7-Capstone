@@ -42,7 +42,7 @@ Charts and tables go to each folder's `outputs/` (git-ignored); `final-report/fi
 
 **Cached tables.** The two site-year tables take a while to build, so the first notebook to need one builds it and saves a copy in `data/processed/`. Later notebooks reuse it. The copy is rebuilt automatically whenever the raw data, the settings or the code in `data/` or `preprocessing/` changes, so it never goes stale.
 - **Risk panel** (`load_panel`): first build about 1.3 min.
-- **Camera-effect panel** (`load_eb_panel`): first build about 3 min.
+- **Camera-effect panel** (`load_site_years`): first build about 3 min.
 
 Runtimes below were measured on a Windows laptop with both tables already cached.
 

@@ -191,7 +191,7 @@ def stacked_cohorts(
     - **comparison**: camera sites of any neighbor status, not left-censored,
       activated in g + after_years + anticipation_years + 1 or later.
     Rows cover the before years (see `StaggeredConfig`) and g + 1 .. g + after_years;
-    `event_time` = year - g. `rows` are site-years (`load_eb_panel`); `treated` is
+    `event_time` = year - g. `rows` are site-years (`site_years.load_site_years`); `treated` is
     `treated_sites` output, which has every camera site with its `cohort`.
     """
     lead = config.after_years + config.anticipation_years + 1

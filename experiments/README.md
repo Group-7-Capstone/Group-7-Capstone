@@ -17,6 +17,7 @@ One question per notebook. Each imports layer code and saves charts and tables t
 - `traffic_exposure.ipynb`: do DOT traffic counts help? No, they cover too few sites.
 
 **Design history: the first design we tried (Empirical Bayes), in `design_history/`**
+- `design_history/eb_design.py`: code only these notebooks use (EB expected counts, the SPF's road features and checks).
 - `design_history/eb_group_sizing.ipynb`: sizes of the comparison pool, cohorts and site types.
 - `design_history/eb_spf.ipynb`: the safety performance function and its checks.
 - `design_history/eb_expected.ipynb`: expected KSI and the camera effect; fails its pre-camera check.

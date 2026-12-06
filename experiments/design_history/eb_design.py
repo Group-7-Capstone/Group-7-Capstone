@@ -1,12 +1,96 @@
-"""Empirical Bayes expected counts (Hauer 1997), used only by the first design
-(`archive/design_history/EB_AND_SITING.md`).
+"""Code used only by the first camera-effect design, Empirical Bayes before-after
+(`archive/design_history/EB_AND_SITING.md`), kept so its notebooks in this folder
+still run. The current design does not use any of it.
 
-Arithmetic only: the SPF is fit elsewhere (`NegativeBinomialModel`), and comparing
-expected with observed after-period counts is the camera-effect step.
+- `load_eb_panel`: `site_years` plus the road features the SPFs need.
+- `eb_expected` and helpers: EB expected counts (Hauer 1997). The SPF is fit with
+  `NegativeBinomialModel`.
+- `site_holdout_mask` and `cure_table`: the SPF's site holdout and cumulative
+  residuals.
 """
 
 import numpy as np
 import pandas as pd
+
+from preprocessing.config import CrashConfig, RoadwayConfig, SiteConfig
+from preprocessing.crashes import load_crashes
+from preprocessing.panel import FEATURE_SETS, build_lion_sites
+from preprocessing.roadway import add_roadway_features, load_roadway_features_by_year
+from preprocessing.site_years import load_site_years
+from preprocessing.sites import project_coordinates
+
+# SPF features: site description only, built from the risk model's road and
+# pedestrian sets so site types mean the same thing in both. Intersections and
+# mid-block sites get separate SPFs (as in the Highway Safety Manual), and foot
+# traffic gets a squared term: on comparison sites this cut held-out deviance and
+# the top-1% over-prediction (eb_spf.ipynb).
+_ROAD = FEATURE_SETS["road"] + FEATURE_SETS["pedestrian"] + ["log_ped_volume_sq"]
+_LEGS = ["legs_3", "legs_4", "legs_5plus"]
+SPF_FEATURES = {
+    "intersection": _ROAD,
+    "mid-block": [f for f in _ROAD if f not in _LEGS] + ["log_block_length"],
+}
+
+
+def add_spf_features(rows: pd.DataFrame, sites: pd.DataFrame) -> pd.DataFrame:
+    """Add `log_ped_volume_sq`: squared `log_ped_volume`, centered on its mean over
+    sites (one value per site, so the center doesn't depend on the years or pool)."""
+    per_site = rows.groupby("site_id")["log_ped_volume"].first()
+    center = per_site.reindex(sites["site_id"]).mean()
+    return rows.assign(log_ped_volume_sq=(rows["log_ped_volume"] - center) ** 2)
+
+
+def load_eb_panel() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """`site_years.load_site_years()` with the `SPF_FEATURES`: year-matched road
+    features from `early_release_by_year + release_by_year` and the squared foot
+    traffic term."""
+    rows, treated = load_site_years()
+    site_config, road_config = SiteConfig(), RoadwayConfig()
+    crashes = project_coordinates(load_crashes(CrashConfig()), site_config)
+    sites, _ = build_lion_sites(crashes, site_config)
+    roads = load_roadway_features_by_year(
+        sites, road_config, site_config,
+        road_config.early_release_by_year + road_config.release_by_year,
+    )
+    rows = add_spf_features(add_roadway_features(rows, roads), sites)
+    features = sorted(set(SPF_FEATURES["intersection"] + SPF_FEATURES["mid-block"]))
+    missing = rows[features].isna().any(axis=1).sum()
+    if missing:
+        raise ValueError(f"{missing} site-years have missing SPF features.")
+    return rows, treated
+
+
+def site_holdout_mask(groups: pd.Series, test_share: float, seed: int) -> np.ndarray:
+    """True for rows whose group (e.g. `site_id`) is in a random `test_share` of
+    the groups, so every year of a held-out site is held out together."""
+    unique = pd.unique(np.asarray(groups))
+    rng = np.random.default_rng(seed)
+    test = rng.choice(unique, size=int(round(test_share * len(unique))), replace=False)
+    return np.isin(np.asarray(groups), test)
+
+
+def cure_table(y: pd.Series, pred: pd.Series, by: pd.Series) -> pd.DataFrame:
+    """Cumulative residuals (CURE; Hauer & Bamfo 1997) ordered by `by`.
+
+    Residuals y - pred are summed within each distinct value of `by` (so ties
+    don't depend on row order), then accumulated. With s2 the running sum of
+    squared residuals and S2 its total, the +/-2 sigma* band is
+    2 * sqrt(s2 * (1 - s2 / S2)). A well-fitting model's curve wanders inside the
+    band and ends at the total residual; a long run outside it means the model is
+    biased over that range of `by`.
+    """
+    resid = np.asarray(y, dtype=float) - np.asarray(pred, dtype=float)
+    table = (
+        pd.DataFrame({"by": np.asarray(by, dtype=float), "r": resid, "r2": resid**2})
+        .groupby("by")
+        .agg(n=("r", "size"), resid=("r", "sum"), resid2=("r2", "sum"))
+    )
+    s2 = table["resid2"].cumsum()
+    total = s2.iloc[-1] if len(s2) else 0.0
+    band = 2 * np.sqrt(s2 * (1 - s2 / total)) if total else s2 * 0
+    return table.assign(
+        cum_rows=table["n"].cumsum(), cum_resid=table["resid"].cumsum(), band=band
+    ).reset_index()
 
 
 def eb_expected(
