@@ -1,7 +1,7 @@
 """Nearby speed cameras: how far, and whether they were running first.
 
-Groundwork for testing whether neighboring cameras change a camera's effect (halo
-vs. redundancy, #63). Steps:
+Defines first cameras (no running camera within `radius_ft`) and groups cameras as
+isolated or clustered. Steps:
 
 1. `merge_camera_locations`: speed cameras only, geocodes outside NYC dropped, and
    locations within `merge_ft` merged into one camera.

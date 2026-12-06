@@ -104,19 +104,19 @@ class PanelConfig:
     night_hours: tuple[int, int] = (22, 6)
     # A camera belongs to the nearest site centroid within this many feet.
     camera_radius_ft: float = 150.0
-    # EB comparison pool (#27): a site counts as exposed once a speed camera within
-    # this straight-line distance activates. 1/4 mi was chosen in #63 and is
-    # supported by #64's ticket rings (drop at a running camera when a new one
+    # Comparison buffer: a site within this straight-line distance of a camera is
+    # near it (METHODS.md section 9 lists every use of 1/4 mi). It is supported by
+    # the ticket spillover rings (drop at a running camera when a new one
     # switches on): 0-500 ft -4.7%, 500-1,000 ft -4.9%, 1,000-1,320 ft -1.8% (n.s.),
     # 1/4-1/2 mi -0.4% (-3.2% to +2.5%, 887 events), so spillover beyond 1/4 mi is
     # bounded at about 3%. A larger buffer only shrinks the pool, so 1/4 mi is the
-    # conservative edge (#100). Crash rings (#28) were dropped as underpowered.
+    # conservative edge.
     comparison_buffer_ft: float = 1320.0
-    # Site types for the camera effect (fixed Nov 30, 2026; model/EB_AND_SITING.md):
+    # Site types for the camera effect:
     # intersections split at this NYC Walks weekday peak volume, the median among
-    # 2018-24 camera sites (#72), so the two types hold equal numbers of cameras.
+    # 2018-24 camera sites, so the two types hold equal numbers of cameras.
     foot_traffic_cut: float = 519.0
-    # Speed-camera eligibility (#97): a site counts as in a school speed zone if it is
+    # Speed-camera eligibility: a site counts as in a school speed zone if it is
     # within this distance of a school point. VTL 1180-b(c)(4): "a radial distance not
     # to exceed one thousand three hundred twenty feet from a school building,
     # entrance, or exit" (revision of 2026-06-19). School points stand in for buildings
@@ -159,7 +159,7 @@ class RoadwayConfig:
         (2025, "24d"),
         (2026, "25d"),
     )
-    # Same rule for 2017-2021, used by the EB baseline (#75); the risk model only
+    # Same rule for 2017-2021, used by the EB baseline; the risk model only
     # needs `release_by_year`. 16d lacks POSTED_SPEED and 16d-19d lack
     # TRUCK_ROUTE_TYPE; `load_roadway_features_by_year` fills those from the site's
     # nearest later release.
@@ -175,9 +175,8 @@ class RoadwayConfig:
 
 @dataclass(frozen=True)
 class TicketDropoffConfig:
-    """First-year ticket drop-off at speed cameras (#58). Definitions follow Yihan's
-    #58 review (yihan/pipeline-integration, issue58-review/README.md); clustering and
-    the A/B split are dropped, so every eligible camera can serve as a reference."""
+    """First-year ticket drop-off at speed cameras (METHODS.md section 7). Every
+    eligible camera can serve as a reference."""
 
     # A camera's week counts toward the citywide reference once it has run this long.
     established_weeks: int = 52
@@ -193,7 +192,7 @@ class TicketDropoffConfig:
 
 @dataclass(frozen=True)
 class StaggeredConfig:
-    """Windows for the staggered comparison with not-yet-treated camera sites (#87).
+    """Windows for the staggered comparison with not-yet-treated camera sites.
 
     For a cohort g (cameras activated in year g): before = the `max_before_years`
     years up to g - anticipation_years - 1 (not before `PanelConfig.first_year`);
@@ -208,6 +207,19 @@ class StaggeredConfig:
     max_before_years: int = 3
     anticipation_years: int = 1
     after_years: int = 2
+
+    @property
+    def main_window(self) -> dict[str, set[int]]:
+        """Event years (year - g) for the estimate: before g - 4..g - 2, after g + 1, g + 2."""
+        last_before = -self.anticipation_years - 1
+        return {"before": set(range(last_before - self.max_before_years + 1, last_before + 1)),
+                "after": set(range(1, self.after_years + 1))}
+
+    @property
+    def placebo_window(self) -> dict[str, set[int]]:
+        """Pre-camera check: the last before-year against the earlier ones."""
+        before = sorted(self.main_window["before"])
+        return {"before": set(before[:-1]), "after": {before[-1]}}
 
 
 # Raw camera ticket tables (one per fiscal year), already filtered to camera

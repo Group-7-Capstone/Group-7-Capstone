@@ -1,4 +1,4 @@
-"""Dated Vision Zero safety projects near each site, for the co-treatment check (#90).
+"""Dated Vision Zero safety projects near each site, for the co-treatment check.
 
 DOT publishes its Vision Zero View layers on NYC Open Data. The ones with a date
 and a location are read here (`VISION_ZERO_LAYERS`):

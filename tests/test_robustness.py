@@ -1,4 +1,4 @@
-"""Tests for the #90 robustness pieces: Vision Zero co-treatment, camera catchments and
+"""Tests for the robustness checks: Vision Zero co-treatment, camera catchments and
 per-group θ."""
 
 import json

@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from preprocessing.comparison import comparison_sites, exposure_status
-from preprocessing.config import SiteConfig
+from preprocessing.config import SiteConfig, StaggeredConfig
 
 
 def inputs():
@@ -145,3 +145,9 @@ def test_treated_sites_windows_and_multi_camera_sites():
     assert out.loc[3, "after_years"] == 0 and not out.loc[3, "in_cohort"]
     assert out.loc[4, "left_censored"] and not out.loc[4, "in_cohort"]
     assert out.in_cohort.tolist() == [True, False, False, False]
+
+
+def test_staggered_windows_match_the_design():
+    cfg = StaggeredConfig()
+    assert cfg.main_window == {"before": {-4, -3, -2}, "after": {1, 2}}
+    assert cfg.placebo_window == {"before": {-4, -3}, "after": {-2}}

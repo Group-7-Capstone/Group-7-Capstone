@@ -1,4 +1,4 @@
-"""Staggered comparison with not-yet-treated camera sites (#87): ratio of ratios.
+"""Staggered comparison with not-yet-treated camera sites: ratio of ratios.
 
 For each cohort, expected after-period crashes at treated sites are their own
 before-period crashes times the change seen at comparison sites over the same

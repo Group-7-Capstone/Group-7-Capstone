@@ -1,4 +1,4 @@
-"""Crashes by approach at single-approach speed-camera sites (#99).
+"""Crashes by approach at single-approach speed-camera sites.
 
 A speed camera tickets traffic in one direction, the enforced approach
 (`camera_directions.py`). NYPD records each vehicle's travel direction. Splitting a
@@ -9,7 +9,7 @@ approaches at the same site, in the same years. Steps:
 2. `single_approach_sites`: sites whose speed cameras all enforce one direction.
 3. `classify_approaches`: enforced, opposite (same street, other way), cross or unknown.
 4. `approach_site_years`: injury crashes per site, year and approach, zero-filled.
-5. `approach_stacked`: #87's stacked rows with the enforced approach as "treated"
+5. `approach_stacked`: the camera-effect stacked rows with the enforced approach as "treated"
    and a comparison approach as "comparison", for `model.did`.
 
 Directions are street-grid codes as in `camera_directions.GRID_BEARINGS`. A crash
@@ -146,7 +146,7 @@ def load_approach_counts(
 
 def approach_stacked(stacked: pd.DataFrame, counts: pd.DataFrame,
                      comparison: str) -> pd.DataFrame:
-    """#87's treated rows (`comparison.stacked_cohorts`) at single-approach sites, as
+    """First-camera rows (`comparison.stacked_cohorts`) at single-approach sites, as
     two rows per site-year: the enforced approach (role "treated") and the
     `comparison` approach ("opposite" or "cross", role "comparison"), each with its
     `injury` count. Feeds `model.did.site_sums`."""

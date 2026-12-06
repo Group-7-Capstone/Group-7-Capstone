@@ -45,3 +45,10 @@ def use_style() -> None:
     for cmap in (SEQUENTIAL, DIVERGING):
         if cmap.name not in plt.colormaps():
             plt.colormaps.register(cmap)
+
+
+def source(fig, text: str) -> None:
+    """Add a gray source line under the lowest drawn element (tick and axis labels)."""
+    fig.canvas.draw()
+    bottom = fig.get_tightbbox(fig.canvas.get_renderer()).y0 / fig.get_figheight()
+    fig.text(0.0, bottom - 0.03, text, fontsize=7.5, color=MUTED, ha="left", va="top")

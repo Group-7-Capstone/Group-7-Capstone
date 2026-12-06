@@ -1,4 +1,4 @@
-"""School-zone eligibility for speed cameras (#97).
+"""School-zone eligibility for speed cameras.
 
 State law (VTL 1180-b) limits NYC speed cameras to school speed zones, a radius of up
 to 1,320 ft from a school building, entrance or exit. Schools come from DCP's

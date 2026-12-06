@@ -1,4 +1,5 @@
-"""Empirical Bayes expected counts (Hauer 1997), step 2 of `model/EB_AND_SITING.md`.
+"""Empirical Bayes expected counts (Hauer 1997), used only by the first design
+(`archive/design_history/EB_AND_SITING.md`).
 
 Arithmetic only: the SPF is fit elsewhere (`NegativeBinomialModel`), and comparing
 expected with observed after-period counts is the camera-effect step.
