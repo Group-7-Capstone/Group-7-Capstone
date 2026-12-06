@@ -1,13 +1,11 @@
-"""Tests for Parquet-backed raw storage in data/base.py, download.py and migrate.py."""
+"""Tests for Parquet-backed raw storage in data/base.py and download.py."""
 
-import duckdb
 import pytest
 
 import data.base
 import data.download
 import data.reader
 from data.base import PROVENANCE_TABLE, get_connection, parquet_path
-from data.migrate import migrate
 from data.reader import read_table
 
 WHERE = "violation_code IN (7, 36)"
@@ -111,35 +109,6 @@ def test_saved_view_over_parquet_tables_works_in_new_connection(monkeypatch):
     df = read_table("tickets_all").sort_values("summons_number")
     assert df["summons_number"].tolist() == ["1", "2"]
     assert df["extra"].isna().tolist() == [True, False]
-
-
-def test_migrate_exports_pulled_tables_and_drops_derived():
-    con = duckdb.connect(str(data.base.DB_PATH))
-    con.execute(
-        f"CREATE TABLE {PROVENANCE_TABLE} "
-        "(table_name VARCHAR, dataset_id VARCHAR, query VARCHAR, pulled_at TIMESTAMP)"
-    )
-    con.execute(
-        f"INSERT INTO {PROVENANCE_TABLE} VALUES "
-        f"('tickets_a', 'abcd-1234', '{WHERE}', now())"
-    )
-    con.execute("CREATE TABLE tickets_a AS SELECT '1' AS summons_number")
-    con.execute("CREATE TABLE tickets_all AS SELECT * FROM tickets_a")
-    con.close()
-
-    migrate()
-
-    assert parquet_path("tickets_a").exists()
-    assert not parquet_path("tickets_all").exists()
-    con = duckdb.connect(str(data.base.DB_PATH))
-    try:
-        tables = con.execute(
-            "SELECT table_name FROM information_schema.tables"
-        ).fetchall()
-    finally:
-        con.close()
-    assert tables == [(PROVENANCE_TABLE,)]
-    assert read_table("tickets_a")["summons_number"].tolist() == ["1"]
 
 
 def test_read_table_selects_columns(monkeypatch):

@@ -42,7 +42,7 @@ class ValidationConfig:
     # Share of comparison sites held out to check SPF calibration, and its seed.
     spf_test_share: float = 0.2
     spf_seed: int = 75
-    # Site-cluster bootstrap for the staggered comparison (#87).
+    # Site-cluster bootstrap for the staggered comparison.
     did_bootstrap_reps: int = 1000
     did_seed: int = 87
 

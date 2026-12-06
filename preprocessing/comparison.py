@@ -1,11 +1,11 @@
-"""Comparison-site eligibility for #27; reuse the panel's sites and cameras.
+"""Camera sites, cohorts and comparison sites; reuses the panel's sites and cameras.
 
 `comparison_sites` flags each site once: the distance to its nearest camera, a static
 ever-observed buffer flag, and `first_exposure_date` (the earliest activation of
 any camera within the buffer). `exposure_status` turns that into a per-site-year
-status for the staggered EB comparison pool: a site-year is `unexposed` until a
+status for the first (EB) design's comparison pool: a site-year is `unexposed` until a
 camera within the buffer activates, then `exposed` for good. `treated_sites` turns
-speed cameras (with #63 neighbor status) into one row per camera site with its
+speed cameras (with their neighbor status) into one row per camera site with its
 cohort and before/after years.
 """
 
@@ -36,10 +36,9 @@ def comparison_sites(
     coordinate matches. A camera's assigned site is always excluded.
 
     This is a conservative, ever-observed-camera comparison pool, not a
-    year-specific treatment flag. Pass both types to exclude any camera, as #27
-    requests. Filtering to Speed alone is a separate sensitivity specification.
+    year-specific treatment flag. Pass both types to exclude any camera. Filtering to Speed alone is a separate sensitivity specification.
     Missing/nonfinite coordinates fail closed rather than silently admitting
-    potentially exposed comparison sites. Finite geocoding errors still need #45.
+    potentially exposed comparison sites. Finite geocoding errors aren't caught here.
 
     Cameras need `activation_date` (as from assign_cameras). `first_exposure_date`
     is the earliest one within `buffer_ft` (NaT if none, or if buffer_ft is None).
@@ -107,7 +106,7 @@ def exposure_status(panel: pd.DataFrame, flags: pd.DataFrame) -> pd.DataFrame:
     - `camera_site`: the site hosts a camera (any year), so it is never comparison.
     - `unexposed`: the year is before the first activation within the buffer.
     - `exposed`: from that activation's calendar year on. Exposure starts in the
-      activation year to cover anticipation (#64) and is absorbing, so a camera
+      activation year to cover anticipation and is absorbing, so a camera
       that later stops doesn't return its neighbors to the pool.
 
     Mark any other host sites (e.g. red-light sites in a speed-only run) in
@@ -184,7 +183,7 @@ def stacked_cohorts(
     config: StaggeredConfig,
     panel_config: PanelConfig,
 ) -> pd.DataFrame:
-    """Site-years for the staggered comparison with not-yet-treated camera sites (#87).
+    """Site-years for the staggered comparison with not-yet-treated camera sites.
 
     For each cohort g in `config.first_cohort`..`config.last_cohort`:
     - **treated**: first-camera sites (`neighbor_status` isolated or cluster), not
@@ -240,7 +239,7 @@ def catchment_rows(
     lies within `radius_ft` of the site's camera point (`treated.camera_x/_y`).
 
     Makes small location errors, in camera geocodes or in where NYPD places a crash,
-    stop deciding which crashes count (#90 item 3b). Other columns keep the camera
+    stop deciding which crashes count. Other columns keep the camera
     site's own values. Adds `catchment_sites`, the number of sites summed.
     """
     centroids = rows.drop_duplicates("site_id")[["site_id", "x", "y"]]

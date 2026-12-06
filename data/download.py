@@ -331,7 +331,7 @@ def download_traffic_counts(force: bool = False) -> int:
 
 
 # DOT Vision Zero View layers with a date and a location (NYC Open Data), for the
-# co-treatment check (#90). Table name -> dataset ID. All rows are pulled.
+# co-treatment check. Table name -> dataset ID. All rows are pulled.
 VISION_ZERO_DATASETS = {
     "vz_sip_intersections": "shr7-eqdc",  # Street Improvement Projects, intersections
     "vz_sip_corridors": "if4c-w48d",  # Street Improvement Projects, corridors
@@ -353,7 +353,7 @@ def download_vision_zero(force: bool = False) -> dict[str, int]:
 
 
 # DCP Facilities Database: every K-12 school (public, charter, non-public, special
-# education, GED/alternative) with a point location, for school-zone eligibility (#97).
+# education, GED/alternative) with a point location, for school-zone eligibility.
 SCHOOLS_ID = "ji82-xba5"
 SCHOOLS_WHERE = "facgroup = 'SCHOOLS (K-12)'"
 
@@ -376,7 +376,6 @@ def download_all(force: bool = False) -> None:
         ("LION releases " + ", ".join(LION_RELEASES), lambda force: [
             download_lion(release, force=force) for release in LION_RELEASES]),
         ("NYC Walks", download_nycwalks),
-        ("traffic counts", download_traffic_counts),
         ("Vision Zero layers", download_vision_zero),
         ("schools (Facilities Database)", download_schools),
     ]

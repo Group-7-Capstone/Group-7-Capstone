@@ -1,4 +1,4 @@
-"""Stacked weekly ticket panel for the neighbor event study (#64).
+"""Stacked weekly ticket panel for the neighbor event study.
 
 Does a running camera A ticket less after camera B switches on nearby? Steps:
 

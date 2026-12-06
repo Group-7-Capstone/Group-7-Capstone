@@ -161,7 +161,7 @@ def lion_located_activations(
 ) -> pd.DataFrame:
     """`activations` with `Latitude`/`Longitude` replaced by the LION placement from
     `locate_cameras`, one row per activation row (unverified texts keep their
-    original geocode). For the location sensitivity check (#90)."""
+    original geocode). For the location sensitivity check."""
     located = locate_cameras(activations, node_names, nodes, config, site_config)
     out = activations.copy()
     out["Latitude"] = located["latitude"].to_numpy()

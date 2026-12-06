@@ -1,4 +1,4 @@
-"""When each camera started enforcing, inferred from its tickets (#23).
+"""When each camera started enforcing, inferred from its tickets.
 
 There is no public install date, so a camera's activation is the first week of
 sustained ticketing: `min_consecutive_weeks` weeks in a row with at least

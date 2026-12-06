@@ -1,4 +1,4 @@
-"""Tests for the first-year ticket drop-off (#58)."""
+"""Tests for the first-year ticket drop-off."""
 
 import numpy as np
 import pandas as pd

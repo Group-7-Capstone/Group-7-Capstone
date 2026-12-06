@@ -1,4 +1,4 @@
-"""Tests for school-zone eligibility (#97)."""
+"""Tests for school-zone eligibility."""
 
 import pandas as pd
 import pytest

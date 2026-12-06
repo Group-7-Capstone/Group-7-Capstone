@@ -1,4 +1,4 @@
-"""Tests for model/did.py and preprocessing.comparison.stacked_cohorts (#87)."""
+"""Tests for model/did.py and preprocessing.comparison.stacked_cohorts."""
 
 import numpy as np
 import pandas as pd

@@ -1,8 +1,8 @@
-"""Site x year table for the EB baseline (#75).
+"""Site x year table for the EB baseline.
 
 Unlike the risk panel (`panel.load_panel`), this keeps every year from `first_year`
 to `last_year` and has no crash-history features: the SPF uses site features only
-(`model/EB_AND_SITING.md`). Each row carries its `comparison_status` (#27), and
+(`archive/design_history/EB_AND_SITING.md`). Each row carries its `comparison_status`, and
 camera sites come back separately from `comparison.treated_sites`.
 """
 
@@ -34,7 +34,7 @@ log = logging.getLogger(__name__)
 # pedestrian sets so site types mean the same thing in both. Intersections and
 # mid-block sites get separate SPFs (as in the Highway Safety Manual), and foot
 # traffic gets a squared term: on comparison sites this cut held-out deviance and
-# the top-1% over-prediction (experiments/eb_spf.ipynb, #75).
+# the top-1% over-prediction (experiments/design_history/eb_spf.ipynb).
 _ROAD = FEATURE_SETS["road"] + FEATURE_SETS["pedestrian"] + ["log_ped_volume_sq"]
 _LEGS = ["legs_3", "legs_4", "legs_5plus"]
 SPF_FEATURES = {
@@ -145,7 +145,7 @@ def build_eb_panel(
     )
     rows = exposure_status(rows, flags)
     # Year a speed camera within the buffer first activated (any camera, own included);
-    # used to keep comparison sites free of nearby cameras (#87).
+    # used to keep comparison sites free of nearby cameras.
     rows["first_exposure_year"] = rows["site_id"].map(
         flags.set_index("site_id")["first_exposure_date"].dt.year
     )

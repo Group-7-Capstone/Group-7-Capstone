@@ -1,5 +1,5 @@
 """Describe each site by counted vehicle traffic, from DOT's Automated Traffic Volume
-Counts (`7ym2-wayt`), and fill in uncounted sites from road features (#35).
+Counts (`7ym2-wayt`), and fill in uncounted sites from road features.
 
 The counts are short (usually 1-2 week) studies of 15-minute volumes by direction on
 LION street segments. A segment's volume is its average weekday daily traffic:

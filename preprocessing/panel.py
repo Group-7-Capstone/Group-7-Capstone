@@ -57,14 +57,14 @@ HISTORY_FEATURES = [
     f"log1p_{c}_lag3" for c in [*SEVERITY_TIERS, "fatal", "ped_injured", "cyc_injured"]
 ]
 CRASH_TYPE_FEATURES = [f"log1p_{c}_lag3" for c in CRASH_TYPES]
-# From `add_recent_change` and `add_temporal_features` (Fei's night, weekend and
-# recent-change features, archive/fei/temporal_features.py).
+# From `add_recent_change` and `add_temporal_features` (first written in
+# archive/fei/temporal_features.py).
 TEMPORAL_FEATURES = ["night_share", "weekend_share", "recent_change", "no_history"]
 FEATURE_SETS = {
     "history": HISTORY_FEATURES,
     "crash_types": CRASH_TYPE_FEATURES,
     # After `roadway.add_roadway_features`. Bike lanes are left out: lanes are often
-    # built where serious crashes happened, so they're tested separately (#48).
+    # built where serious crashes happened, so they're tested separately.
     "road": [
         f for f in ROADWAY_FEATURES if f not in ("bike_lane", "protected_bike_lane")
     ],
@@ -74,6 +74,10 @@ FEATURE_SETS = {
     "site": SITE_FEATURES,
     "temporal": TEMPORAL_FEATURES,
 }
+# The standard KSI risk model. Night share, weekend share and recent change add
+# nothing beyond the no-history flag, so only the flag is kept from the temporal set.
+FEATURE_SETS["standard"] = (FEATURE_SETS["history"] + FEATURE_SETS["site"]
+                            + FEATURE_SETS["crash_types"] + FEATURE_SETS["road"] + ["no_history"])
 
 
 def count_site_years(

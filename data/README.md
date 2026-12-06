@@ -7,7 +7,6 @@ Raw data only: download it, cache it locally, read it back. No transformations (
 | `download.py` | Pull every raw dataset into the local cache: `uv run python -m data.download` (see [`REPRODUCE.md`](../REPRODUCE.md)). Dataset IDs and queries are named constants at the top of each section |
 | `reader.py` | Return cached raw tables and the team camera files as DataFrames; the only way other layers read data |
 | `base.py` | Local storage paths and database connection |
-| `migrate.py` | One-off move from an old DuckDB file to Parquet |
 
 ## camera_data/ (committed: team-built, can't be re-downloaded)
 

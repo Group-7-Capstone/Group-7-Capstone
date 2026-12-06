@@ -1,4 +1,4 @@
-"""Tests for crashes by approach at single-approach speed-camera sites (#99)."""
+"""Tests for crashes by approach at single-approach speed-camera sites."""
 
 import pandas as pd
 

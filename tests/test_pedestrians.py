@@ -11,7 +11,7 @@ from preprocessing.panel import FEATURE_SETS
 from preprocessing.pedestrians import (
     PEDESTRIAN_FEATURES,
     add_pedestrian_features,
-    segment_volume,
+    segment_ped_volume,
     site_ped_volume,
 )
 
@@ -47,7 +47,7 @@ def _volumes() -> pd.DataFrame:
             (LineString([(900, 40), (1100, 40)]), 50, 60, 70),
         ]
     )
-    return site_ped_volume(_sites(), segment_volume(segments, CONFIG), CONFIG)
+    return site_ped_volume(_sites(), segment_ped_volume(segments, CONFIG), CONFIG)
 
 
 def test_site_takes_the_busiest_segment_within_the_radius():
@@ -72,7 +72,7 @@ def test_segments_missing_an_hour_are_dropped():
             (LineString([(0, 5), (10, 5)]), np.nan, 2, 3),
         ]
     )
-    out = segment_volume(segments, CONFIG)
+    out = segment_ped_volume(segments, CONFIG)
     assert out["ped_volume"].tolist() == [6]
 
 

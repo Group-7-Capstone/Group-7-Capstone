@@ -28,7 +28,7 @@ log = logging.getLogger(__name__)
 PEDESTRIAN_FEATURES = ["log_ped_volume", "ped_missing"]
 
 
-def segment_volume(
+def segment_ped_volume(
     segments: gpd.GeoDataFrame, config: PedestrianConfig
 ) -> gpd.GeoDataFrame:
     """Each segment's geometry and `ped_volume`; segments missing any hour are dropped."""
@@ -38,7 +38,7 @@ def segment_volume(
         {"ped_volume": volume}, geometry=segments.geometry, crs=segments.crs
     )
     log.info(
-        "segment_volume: dropped %d of %d segments missing a volume",
+        "segment_ped_volume: dropped %d of %d segments missing a volume",
         volume.isna().sum(),
         len(out),
     )
@@ -81,7 +81,7 @@ def load_pedestrian_features(
     config = config or PedestrianConfig()
     site_config = site_config or SiteConfig()
     segments = read_nycwalks(list(config.volume_columns)).to_crs(site_config.crs)
-    return site_ped_volume(sites, segment_volume(segments, config), config)
+    return site_ped_volume(sites, segment_ped_volume(segments, config), config)
 
 
 def add_pedestrian_features(panel: pd.DataFrame, ped: pd.DataFrame) -> pd.DataFrame:

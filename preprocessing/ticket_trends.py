@@ -1,8 +1,7 @@
-"""First-year drop-off in speed-camera tickets (#58).
+"""First-year drop-off in speed-camera tickets.
 
-Reproduces the core of Yihan's #58 analysis (`yihan/pipeline-integration`,
-`experiments/camera-ticket-trends/issue58-review/README.md`) on the shared ticket
-tables, without its clustering. Steps:
+Reproduces the team's earlier drop-off analysis on the shared ticket tables, without
+its clustering. Steps:
 
 1. `load_weekly_ticket_counts`: weekly tickets per camera from every ticket table
    (`cameras.load_weekly_tickets`), cached because it reads ~40M tickets.
@@ -15,7 +14,7 @@ tables, without its clustering. Steps:
    (summers, holidays, COVID, schedule changes) that hit each camera at a different
    point in its first year.
 5. `first_year_declines`: per camera, 100 x (1 - mean(weeks 40-52) / mean(weeks
-   1-13)) of the corrected rate, with the eligibility rules of the #58 review.
+   1-13)) of the corrected rate, with the eligibility rules in `TicketDropoffConfig`.
 
 These are ticket trends at the camera, not crashes, and fewer tickets can mean
 slower driving or drivers avoiding the street.
