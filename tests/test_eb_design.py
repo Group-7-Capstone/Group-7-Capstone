@@ -2,7 +2,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from model.empirical_bayes import eb_expected, site_period_sums
+from experiments.design_history.eb_design import (
+    SPF_FEATURES,
+    add_spf_features,
+    cure_table,
+    eb_expected,
+    site_holdout_mask,
+    site_period_sums,
+)
 
 
 def test_eb_expected_hand_computed():
@@ -49,7 +56,7 @@ def test_site_period_sums_requires_both_periods():
 
 
 def test_cmf_hand_computed():
-    from model.empirical_bayes import cmf
+    from experiments.design_history.eb_design import cmf
 
     out = cmf(80, 100.0, 25.0)  # Var(pi)/pi^2 = 0.0025
     assert out.plain_ratio == pytest.approx(0.8)
@@ -62,7 +69,7 @@ def test_cmf_hand_computed():
 
 
 def test_cmf_ratio_of_equal_effects_is_one():
-    from model.empirical_bayes import cmf, cmf_ratio
+    from experiments.design_history.eb_design import cmf, cmf_ratio
 
     a = cmf(50, 100.0, 10.0)
     r = cmf_ratio(a, a)
@@ -71,7 +78,7 @@ def test_cmf_ratio_of_equal_effects_is_one():
 
 
 def test_after_period_counts_uses_after_window():
-    from model.empirical_bayes import after_period_counts
+    from experiments.design_history.eb_design import after_period_counts
 
     rows = pd.DataFrame({"site_id": [1] * 6 + [2], "year": [*range(2017, 2023), 2020],
                          "ksi": [1, 2, 9, 4, 1, 5, 0]})
@@ -91,7 +98,7 @@ class _FakeSPF:
 
 
 def test_eb_by_site_uses_each_facility_spf_and_scale():
-    from model.empirical_bayes import eb_by_site
+    from experiments.design_history.eb_design import eb_by_site
 
     rows = pd.DataFrame({"site_id": [1] * 4 + [2] * 4, "year": [2017, 2018, 2019, 2020] * 2,
                          "facility": ["intersection"] * 4 + ["mid-block"] * 4,
@@ -111,10 +118,50 @@ def test_eb_by_site_uses_each_facility_spf_and_scale():
 
 
 def test_cmf_by_group_matches_cmf():
-    from model.empirical_bayes import cmf, cmf_by_group
+    from experiments.design_history.eb_design import cmf, cmf_by_group
 
     frame = pd.DataFrame({"after_obs": [3, 5], "expected_after": [4.0, 6.0],
                           "var_after": [1.0, 2.0], "g": ["a", "b"]})
     out = cmf_by_group(frame, {"a": frame.g == "a", "all": frame.g.notna()})
     assert out.loc["all", "theta"] == pytest.approx(cmf(8, 10.0, 3.0).theta)
     assert out.loc["a", "observed"] == 3
+
+
+def test_spf_features_split_by_facility():
+    assert "legs_4" in SPF_FEATURES["intersection"]
+    assert "legs_4" not in SPF_FEATURES["mid-block"]
+    assert "log_block_length" in SPF_FEATURES["mid-block"]
+    assert "midblock" not in SPF_FEATURES["intersection"] + SPF_FEATURES["mid-block"]
+    for feats in SPF_FEATURES.values():
+        assert {"log_ped_volume", "log_ped_volume_sq"} <= set(feats)
+
+
+def test_add_spf_features_centers_on_sites_not_rows():
+    sites = pd.DataFrame({"site_id": [1, 2]})
+    # Site 1 has three years, site 2 one: the center is the site mean (2), not the row mean.
+    rows = pd.DataFrame({"site_id": [1, 1, 1, 2], "year": [2017, 2018, 2019, 2017],
+                         "log_ped_volume": [1.0, 1.0, 1.0, 3.0]})
+    out = add_spf_features(rows, sites)
+    assert np.allclose(out.log_ped_volume_sq, [1.0, 1.0, 1.0, 1.0])
+
+
+def test_site_holdout_mask_keeps_sites_whole():
+    groups = pd.Series(np.repeat(np.arange(100), 3))
+    mask = site_holdout_mask(groups, 0.2, seed=1)
+    held = pd.Series(mask).groupby(groups).agg(["all", "any"])
+    assert (held["all"] == held["any"]).all()  # every site is fully in or out
+    assert held["all"].sum() == 20
+    assert (mask == site_holdout_mask(groups, 0.2, seed=1)).all()
+
+
+def test_cure_table_accumulates_by_value_with_band():
+    y = pd.Series([1, 0, 2, 0])
+    pred = pd.Series([0.5, 0.5, 1.0, 1.0])
+    by = pd.Series([2.0, 1.0, 2.0, 3.0])
+    t = cure_table(y, pred, by)
+    assert t.by.tolist() == [1.0, 2.0, 3.0]
+    # residuals: by=1 -> -0.5; by=2 -> 0.5 + 1.0; by=3 -> -1.0
+    assert np.allclose(t.cum_resid, [-0.5, 1.0, 0.0])
+    assert t.cum_rows.tolist() == [1, 3, 4]
+    assert t.band.iloc[-1] == 0  # the band closes at the end
+    assert (t.band >= 0).all()

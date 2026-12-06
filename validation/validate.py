@@ -3,9 +3,7 @@
 The team standard is `pooled_holdout`: fit once on years before
 `ValidationConfig.test_years` and score each site's total over that window.
 `evaluate` is the older expanding window: for each test year T the model is fit
-on all rows with year < T and scored on year T. For the EB baseline's SPF,
-`site_holdout_mask` holds out whole sites and `cure_table` gives cumulative
-residuals.
+on all rows with year < T and scored on year T.
 """
 
 from collections.abc import Callable, Iterator
@@ -53,39 +51,6 @@ def expanding_window_splits(
     """Yield (test year, rows before it, rows in it) for each test year."""
     for year in test_years:
         yield year, panel[panel["year"] < year], panel[panel["year"] == year]
-
-
-def site_holdout_mask(groups: pd.Series, test_share: float, seed: int) -> np.ndarray:
-    """True for rows whose group (e.g. `site_id`) is in a random `test_share` of
-    the groups, so every year of a held-out site is held out together."""
-    unique = pd.unique(np.asarray(groups))
-    rng = np.random.default_rng(seed)
-    test = rng.choice(unique, size=int(round(test_share * len(unique))), replace=False)
-    return np.isin(np.asarray(groups), test)
-
-
-def cure_table(y: pd.Series, pred: pd.Series, by: pd.Series) -> pd.DataFrame:
-    """Cumulative residuals (CURE; Hauer & Bamfo 1997) ordered by `by`.
-
-    Residuals y - pred are summed within each distinct value of `by` (so ties
-    don't depend on row order), then accumulated. With s2 the running sum of
-    squared residuals and S2 its total, the +/-2 sigma* band is
-    2 * sqrt(s2 * (1 - s2 / S2)). A well-fitting model's curve wanders inside the
-    band and ends at the total residual; a long run outside it means the model is
-    biased over that range of `by`.
-    """
-    resid = np.asarray(y, dtype=float) - np.asarray(pred, dtype=float)
-    table = (
-        pd.DataFrame({"by": np.asarray(by, dtype=float), "r": resid, "r2": resid**2})
-        .groupby("by")
-        .agg(n=("r", "size"), resid=("r", "sum"), resid2=("r2", "sum"))
-    )
-    s2 = table["resid2"].cumsum()
-    total = s2.iloc[-1] if len(s2) else 0.0
-    band = 2 * np.sqrt(s2 * (1 - s2 / total)) if total else s2 * 0
-    return table.assign(
-        cum_rows=table["n"].cumsum(), cum_resid=table["resid"].cumsum(), band=band
-    ).reset_index()
 
 
 def top_k_capture(y: pd.Series, pred: pd.Series, k: int) -> float:
